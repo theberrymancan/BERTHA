@@ -1,23 +1,33 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
-# camera_watchdog.sh -- restart crowsnest when the MJPEG stream wedges
+# camera_watchdog.sh -- restart crowsnest when the webcam stops producing video
 #
 # Background (BERTHA, 2026-11-11):
 #   camera-streamer stayed running but /webcam/?action=stream started
 #   answering HTTP 500 for hours until crowsnest was restarted. This script
-#   polls the snapshot endpoint once a minute and asks Moonraker to restart
-#   crowsnest after two consecutive failures.
+#   polls the camera once a minute and asks Moonraker to restart crowsnest
+#   after two consecutive failures.
 #
-# Usage:  camera_watchdog.sh start | stop | status
+# Background (BERTHA, 2026-11-28):
+#   The USB camera wedged (uvcvideo "Failed to set UVC probe control : -71")
+#   and ustreamer kept answering HTTPS 200 at /webcam/?action=snapshot while
+#   serving a 27 KB "NO LIVE VIDEO" placeholder. A bare HTTP-200 check logged
+#   "heartbeat: HTTP 200" all afternoon and never restarted anything, so the
+#   health test now reads ustreamer's own /state (source.online, captured_fps)
+#   and falls back to requiring a real JPEG of plausible size.
+#
+# Usage:  camera_watchdog.sh start | stop | status | check
 # ---------------------------------------------------------------------------
 
 SNAPSHOT_URL="http://127.0.0.1/webcam/?action=snapshot"
+STATE_URL="http://127.0.0.1/webcam/state"
 RESTART_URL="http://127.0.0.1:7125/machine/services/restart?service=crowsnest"
 LOG_FILE="/home/theberrymancan/printer_data/logs/camera_watchdog.log"
 PID_FILE="/tmp/camera_watchdog.pid"
 INTERVAL=60           # seconds between checks
 MAX_FAILS=2           # consecutive failures before restarting crowsnest
 RESTART_COOLDOWN=300  # never restart more often than this (seconds)
+MIN_BYTES=40000       # a real 1280x720 frame; the "no video" placeholder is ~27 KB
 
 # Fall back to /tmp when printer_data/logs is not writable by the caller.
 if ! : >>"$LOG_FILE" 2>/dev/null; then
@@ -39,6 +49,52 @@ running_pid() {
     echo "$pid"
 }
 
+# Print a short failure reason, or nothing when the camera is healthy.
+# HTTP 200 alone is not enough: ustreamer serves a placeholder JPEG when the
+# capture device is wedged, so ask ustreamer whether the source is live.
+check_camera() {
+    local body code reason state_reason=""
+
+    body=$(curl -s --max-time 10 -w $'\n%{http_code}' "$STATE_URL" 2>/dev/null)
+    code=${body##*$'\n'}
+    body=${body%$'\n'*}
+    if [ "$code" = "200" ]; then
+        reason=$(printf '%s' "$body" | python3 -c '
+import json, sys
+try:
+    src = json.load(sys.stdin)["result"]["source"]
+except Exception:
+    print("state: unparseable")
+    raise SystemExit
+if not src.get("online"):
+    print("state: source offline")
+elif not (src.get("captured_fps") or 0) > 0:
+    print("state: no frames captured")
+' 2>/dev/null)
+        [ -n "$reason" ] && { echo "$reason"; return; }
+    else
+        # The state API is the best signal, but a proxy/slow-start hiccup on it
+        # alone should not restart crowsnest, so fall through to the snapshot.
+        state_reason="state: HTTP ${code:-000}"
+    fi
+
+    # Belt and braces: the snapshot must be a JPEG, not a tiny placeholder.
+    body=$(curl -s -o /dev/null --max-time 10 \
+        -w $'%{http_code} %{content_type} %{size_download}' "$SNAPSHOT_URL" 2>/dev/null)
+    read -r code reason body <<<"$body"
+    if [ "$code" != "200" ]; then
+        echo "${state_reason:-snapshot: HTTP ${code:-000}}"
+        return
+    fi
+    case "$reason" in
+        image/jpeg) ;;
+        *) echo "${state_reason:-snapshot: content-type ${reason:-unknown}}"; return ;;
+    esac
+    if [ "${body:-0}" -lt "$MIN_BYTES" ]; then
+        echo "${state_reason:-snapshot: only ${body:-0} bytes (placeholder?)}"
+    fi
+}
+
 stop_loop() {
     local pid
     if pid=$(running_pid); then
@@ -51,19 +107,19 @@ stop_loop() {
 loop() {
     echo $$ >"$PID_FILE"
     log "watchdog started (pid $$): interval ${INTERVAL}s, max_fails $MAX_FAILS, log $LOG_FILE"
-    local fails=0 last_restart=0 now code resp checks=0
+    local fails=0 last_restart=0 now reason resp checks=0
     while true; do
-        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$SNAPSHOT_URL")
+        reason=$(check_camera)
         now=$(date +%s)
         checks=$((checks + 1))
         # heartbeat every 30 checks (~30 min) so the log proves the loop is alive
-        [ $((checks % 30)) -eq 0 ] && log "heartbeat: HTTP $code (checks: $checks)"
-        if [ "$code" = "200" ]; then
-            [ "$fails" -ge "$MAX_FAILS" ] && log "camera healthy again (HTTP 200)"
+        [ $((checks % 30)) -eq 0 ] && log "heartbeat: healthy (checks: $checks)"
+        if [ -z "$reason" ]; then
+            [ "$fails" -ge "$MAX_FAILS" ] && log "camera healthy again"
             fails=0
         else
             fails=$((fails + 1))
-            log "camera check failed (HTTP ${code:-000}), consecutive failures: $fails"
+            log "camera check failed ($reason), consecutive failures: $fails"
             if [ "$fails" -ge "$MAX_FAILS" ]; then
                 if [ $((now - last_restart)) -lt "$RESTART_COOLDOWN" ]; then
                     log "skipping restart: last restart was $((now - last_restart))s ago"
@@ -106,9 +162,13 @@ case "$1" in
         ;;
     check)
         # one-shot health check, useful from the console
-        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$SNAPSHOT_URL")
-        echo "snapshot HTTP $code"
-        [ "$code" = "200" ]
+        reason=$(check_camera)
+        if [ -z "$reason" ]; then
+            echo "camera healthy"
+            exit 0
+        fi
+        echo "camera FAILED: $reason"
+        exit 1
         ;;
     *)
         echo "usage: $0 {start|stop|restart|status|check}" >&2

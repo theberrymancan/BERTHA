@@ -21,9 +21,9 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "",
-            "weight": 760.0,
-            "extruder_temp": null,
-            "bed_temp": null,
+            "weight": 420.62883318504555,
+            "extruder_temp": 0,
+            "bed_temp": 0,
             "runout_lane": null,
             "filament_status": "Ready",
             "filament_status_led": "#00cc00",
@@ -53,9 +53,9 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "#88BD3E",
-            "weight": 985.0,
-            "extruder_temp": null,
-            "bed_temp": null,
+            "weight": 956.4956552961764,
+            "extruder_temp": 0,
+            "bed_temp": 0,
             "runout_lane": null,
             "filament_status": "Ready",
             "filament_status_led": "#00cc00",
@@ -85,9 +85,9 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "#31869B",
-            "weight": 971.0,
-            "extruder_temp": null,
-            "bed_temp": null,
+            "weight": 947.1048528644804,
+            "extruder_temp": 0,
+            "bed_temp": 0,
             "runout_lane": null,
             "filament_status": "Ready",
             "filament_status_led": "#00cc00",
@@ -116,14 +116,14 @@
             "need_purge": false,
             "remember_spool": false,
             "spool_id": null,
-            "color": "#FA008A",
-            "weight": 1002.9206750842715,
-            "extruder_temp": null,
-            "bed_temp": null,
+            "color": "#F93212",
+            "weight": 972.1235844406312,
+            "extruder_temp": 0,
+            "bed_temp": 0,
             "runout_lane": null,
             "filament_status": "Ready",
             "filament_status_led": "#00cc00",
-            "status": "None",
+            "status": "Loaded",
             "dist_hub": 131.17,
             "td1_data": {},
             "endstops": "load,hub,tool_start,tool_end,buffer_advance,buffer_trailing,lane4_prep,lane4_load"
@@ -140,7 +140,7 @@
             }
         },
         "bypass": {
-            "enabled": 0
+            "enabled": false
         }
     }
 }
