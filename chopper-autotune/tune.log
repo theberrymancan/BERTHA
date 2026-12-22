@@ -1,0 +1,130 @@
+=== Motor A ===
+Driver tmc5160 on stepper_x (motor A), accelerometer adxl345, kinematics corexy, registers {'tbl': 3, 'toff': 2, 'hstrt': 4, 'hend': 3, 'tpfd': 4}
+Klipper settings for stepper_x: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_x1: run_current=2.1, microsteps=64, interpolate=False
+Motor A is a rail of 2 TMC5160 drivers (stepper_x, stepper_x1): one G1 of the head moves them together on the X+Y diagonal (motor B holds still); speeds and accels in belt mm, as on one motor
+  head: F849-5091 for 20-120 mm/s of belt, M204 S3536 for 5000 mm/s2 of belt
+  max_velocity 900 caps the belt at 1273 mm/s
+  a curve still rising at the top extends the scan up to 1140 mm/s
+  moves through the bed center, the longest from X139.8 Y146.8 to X201.2 Y208.2 (G-code coordinates); nearest a bed edge 139.8 mm, at 120 mm/s (kept: X 34.1, Y 35.5 mm)
+  for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
+  stepper_x: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_x1: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
+WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
+Plan: 51 speeds (20..120 step 2) -> 102 moves, capture stream, ETA 2m 15s
+A rising curve without a peak may add up to 1020 additional moves through 1140 mm/s.
+Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+Baseline noise: median magnitude 3999.8
+stepper_x reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_x1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+Scanning with Klipper default registers tbl2_toff3_hstrt5_hend2_tpfd4 — the current tuning would mask the peaks
+[1/51] 20 mm/s: median 4142.7
+[2/51] 22 mm/s: median 4108.5
+[3/51] 24 mm/s: median 4117.4
+[4/51] 26 mm/s: median 4580.1
+[5/51] 28 mm/s: median 7116.9
+[6/51] 30 mm/s: median 4702.2
+[7/51] 32 mm/s: median 4564.1
+[8/51] 34 mm/s: median 4906.5
+[9/51] 36 mm/s: median 4439.3
+[10/51] 38 mm/s: median 4561.8
+[11/51] 40 mm/s: median 4758.2
+[12/51] 42 mm/s: median 4998.1
+[13/51] 44 mm/s: median 5237.2
+[14/51] 46 mm/s: median 5598.9
+[15/51] 48 mm/s: median 6100.5
+[16/51] 50 mm/s: median 7120.4
+[17/51] 52 mm/s: median 10371.1
+[18/51] 54 mm/s: median 17446.1
+[19/51] 56 mm/s: median 20242.7
+[20/51] 58 mm/s: median 17285.3
+[21/51] 60 mm/s: median 12798.1
+[22/51] 62 mm/s: median 8957.8
+[23/51] 64 mm/s: median 6096.3
+[24/51] 66 mm/s: median 4888.4
+[25/51] 68 mm/s: median 4307.7
+[26/51] 70 mm/s: median 4269.6
+[27/51] 72 mm/s: median 4280.5
+[28/51] 74 mm/s: median 4355.7
+[29/51] 76 mm/s: median 4376.7
+[30/51] 78 mm/s: median 4364.4
+[31/51] 80 mm/s: median 4186.4
+[32/51] 82 mm/s: median 4390.9
+[33/51] 84 mm/s: median 4688.7
+[34/51] 86 mm/s: median 4252.3
+[35/51] 88 mm/s: median 4317.4
+[36/51] 90 mm/s: median 4341.4
+[37/51] 92 mm/s: median 4405.8
+[38/51] 94 mm/s: median 4504.6
+[39/51] 96 mm/s: median 4570.0
+[40/51] 98 mm/s: median 4607.1
+[41/51] 100 mm/s: median 4664.3
+[42/51] 102 mm/s: median 5069.0
+[43/51] 104 mm/s: median 5201.0
+[44/51] 106 mm/s: median 5628.5
+[45/51] 108 mm/s: median 6807.6
+[46/51] 110 mm/s: median 8463.2
+[47/51] 112 mm/s: median 8779.7
+[48/51] 114 mm/s: median 8049.1
+[49/51] 116 mm/s: median 7120.0
+[50/51] 118 mm/s: median 6847.5
+[51/51] 120 mm/s: median 6649.2
+Restoring registers, homing
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+Done in 3m: report /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_210913_speed_x/report.html
+Resonance peaks: 56 mm/s (magnitude 20243)
+Driver tmc5160 on stepper_x (motor A), accelerometer adxl345, kinematics corexy, baseline {'tbl': 3, 'toff': 2, 'hstrt': 4, 'hend': 3, 'tpfd': 4}
+Klipper settings for stepper_x: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_x1: run_current=2.1, microsteps=64, interpolate=False
+Motor A is a rail of 2 TMC5160 drivers (stepper_x, stepper_x1): one G1 of the head moves them together on the X+Y diagonal (motor B holds still); speeds and accels in belt mm, as on one motor
+  head: F2376 for 56 mm/s of belt, M204 S3536 for 5000 mm/s2 of belt
+  max_velocity 900 caps the belt at 1273 mm/s
+  moves through the bed center, the longest from X152.8 Y159.8 to X188.2 Y195.2 (G-code coordinates); nearest a bed edge 152.8 mm, at 56 mm/s (kept: X 34.1, Y 35.5 mm)
+  for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
+  stepper_x: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_x1: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
+WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
+Plan: multi-start coordinate descent, about 416 candidates -> about 904 moves of 70.6mm, capture stream, ETA 23m 41s
+Registers the run tries: TBL=1:3 TOFF=1:8 HSTRT=0:7 HEND=0:15 TPFD=0:15 MAX_HYSTERESIS=15
+Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+Traceback (most recent call last):
+  File "/home/theberrymancan/chopper-autotune/.venv/bin/chopper-autotune", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/cli.py", line 684, in main
+    return dispatch(args)
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/cli.py", line 713, in dispatch
+    return run_tune(args)
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/tune.py", line 218, in run_tune
+    code, root = collect(kl, search, popup=False)
+                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/collect.py", line 2441, in collect
+    motion.prepare()
+    ~~~~~~~~~~~~~~^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/rail.py", line 441, in prepare
+    self.home()
+    ~~~~~~~~~^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/rail.py", line 473, in home
+    home_xy(self.kl, 'M204 S%s\nG28 X Y\nG90\nM204 S%.3f\nG1 X%.3f Y%.3f F%d\nM400'
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            % (self.limits['max_accel'], self.asked / self.k, center[0], center[1],
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               APPROACH_FEED))
+               ^^^^^^^^^^^^^^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/collect.py", line 632, in home_xy
+    kl.gcode(script)
+    ~~~~~~~~^^^^^^^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/klippy.py", line 248, in gcode
+    return self.request('gcode/script', {'script': script})
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/theberrymancan/chopper-autotune/chopper_autotune/klippy.py", line 244, in request
+    raise KlippyError('%s failed: %s' % (method, error.get('message', error)))
+chopper_autotune.klippy.KlippyError: gcode/script failed: No trigger on x after full movement

@@ -9,6 +9,7 @@
             "buffer_status": "Advancing",
             "lane": 1,
             "map": "T0",
+            "current_map": "T0",
             "load": true,
             "prep": true,
             "tool_loaded": false,
@@ -21,7 +22,12 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "",
-            "weight": 420.62883318504555,
+            "filament_name": "",
+            "spool_vendor": "",
+            "multi_color_hexes": [],
+            "color_mode": "",
+            "filament_id": "",
+            "weight": 400.0,
             "extruder_temp": 0,
             "bed_temp": 0,
             "runout_lane": null,
@@ -29,8 +35,7 @@
             "filament_status_led": "#00cc00",
             "status": "Loaded",
             "dist_hub": 155.5,
-            "td1_data": {},
-            "endstops": "load,hub,tool_start,tool_end,buffer_advance,buffer_trailing,lane1_prep,lane1_load"
+            "td1_data": {}
         },
         "lane2": {
             "name": "lane2",
@@ -41,6 +46,7 @@
             "buffer_status": "Advancing",
             "lane": 2,
             "map": "T1",
+            "current_map": "T1",
             "load": true,
             "prep": true,
             "tool_loaded": false,
@@ -53,6 +59,11 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "#88BD3E",
+            "filament_name": "",
+            "spool_vendor": "",
+            "multi_color_hexes": [],
+            "color_mode": "",
+            "filament_id": "",
             "weight": 956.4956552961764,
             "extruder_temp": 0,
             "bed_temp": 0,
@@ -61,8 +72,7 @@
             "filament_status_led": "#00cc00",
             "status": "Loaded",
             "dist_hub": 72.63,
-            "td1_data": {},
-            "endstops": "load,hub,tool_start,tool_end,buffer_advance,buffer_trailing,lane2_prep,lane2_load"
+            "td1_data": {}
         },
         "lane3": {
             "name": "lane3",
@@ -73,6 +83,7 @@
             "buffer_status": "Advancing",
             "lane": 3,
             "map": "T2",
+            "current_map": "T2",
             "load": true,
             "prep": true,
             "tool_loaded": false,
@@ -85,6 +96,11 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "#31869B",
+            "filament_name": "",
+            "spool_vendor": "",
+            "multi_color_hexes": [],
+            "color_mode": "",
+            "filament_id": "",
             "weight": 947.1048528644804,
             "extruder_temp": 0,
             "bed_temp": 0,
@@ -93,8 +109,7 @@
             "filament_status_led": "#00cc00",
             "status": "Loaded",
             "dist_hub": 70.72,
-            "td1_data": {},
-            "endstops": "load,hub,tool_start,tool_end,buffer_advance,buffer_trailing,lane3_prep,lane3_load"
+            "td1_data": {}
         },
         "lane4": {
             "name": "lane4",
@@ -105,6 +120,7 @@
             "buffer_status": "Advancing",
             "lane": 4,
             "map": "T3",
+            "current_map": "T3",
             "load": true,
             "prep": true,
             "tool_loaded": false,
@@ -117,7 +133,12 @@
             "remember_spool": false,
             "spool_id": null,
             "color": "#F93212",
-            "weight": 972.1235844406312,
+            "filament_name": "",
+            "spool_vendor": "",
+            "multi_color_hexes": [],
+            "color_mode": "",
+            "filament_id": "",
+            "weight": 971.5226970052711,
             "extruder_temp": 0,
             "bed_temp": 0,
             "runout_lane": null,
@@ -125,8 +146,7 @@
             "filament_status_led": "#00cc00",
             "status": "Loaded",
             "dist_hub": 131.17,
-            "td1_data": {},
-            "endstops": "load,hub,tool_start,tool_end,buffer_advance,buffer_trailing,lane4_prep,lane4_load"
+            "td1_data": {}
         }
     },
     "system": {
