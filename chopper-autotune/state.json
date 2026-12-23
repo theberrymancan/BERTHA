@@ -1,3 +1,48 @@
 {
-  "x": {}
+  "x": {
+    "regs": "1/4/7/10/1",
+    "own": true,
+    "quieter": 5.594526907996492,
+    "speed": 58,
+    "tune": {
+      "driver": "5160",
+      "settings": {
+        "stepper_x": {
+          "run_current": 2.1,
+          "microsteps": 64,
+          "interpolate": false,
+          "autotune": null
+        },
+        "stepper_x1": {
+          "run_current": 2.1,
+          "microsteps": 64,
+          "interpolate": false,
+          "autotune": null
+        }
+      }
+    }
+  },
+  "y": {
+    "regs": "3/6/0/0/1",
+    "own": true,
+    "quieter": 1.4881169389118063,
+    "speed": 116,
+    "tune": {
+      "driver": "5160",
+      "settings": {
+        "stepper_y": {
+          "run_current": 2.1,
+          "microsteps": 64,
+          "interpolate": false,
+          "autotune": null
+        },
+        "stepper_y1": {
+          "run_current": 2.1,
+          "microsteps": 64,
+          "interpolate": false,
+          "autotune": null
+        }
+      }
+    }
+  }
 }

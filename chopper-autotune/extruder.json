@@ -1,0 +1,116 @@
+{
+  "driver": "2209",
+  "fields": {
+    "tbl": 2,
+    "toff": 3,
+    "hstrt": 5,
+    "hend": 0
+  },
+  "audible_khz": 30.0,
+  "audible_weight": 0.25,
+  "skip_audible": false,
+  "before": {
+    "run_current": 0.65,
+    "microsteps": 16.0,
+    "interpolate": true,
+    "driver": "2209",
+    "autotune": null,
+    "kinematics": "corexy",
+    "rotation_distance": 22.4224,
+    "stealthchop_threshold": 0.0,
+    "registers": {
+      "tbl": 2,
+      "toff": 3,
+      "hstrt": 5,
+      "hend": 0
+    }
+  },
+  "speed": 10,
+  "comparison": [
+    {
+      "fields": {
+        "tbl": 2,
+        "toff": 3,
+        "hstrt": 5,
+        "hend": 0
+      },
+      "candidate": false,
+      "magnitudes": [
+        1266.8615274185333,
+        1278.1272869531344,
+        1259.0338875610348,
+        1273.6776787500767
+      ],
+      "clicks": [
+        9,
+        7,
+        8,
+        10
+      ]
+    },
+    {
+      "fields": {
+        "tbl": 1,
+        "toff": 2,
+        "hstrt": 7,
+        "hend": 0
+      },
+      "candidate": true,
+      "magnitudes": [
+        1136.6584836126117,
+        1138.1052466099177,
+        1149.271938217967,
+        1134.4945346075192
+      ],
+      "clicks": [
+        12,
+        12,
+        10,
+        10
+      ]
+    },
+    {
+      "fields": {
+        "tbl": 3,
+        "toff": 4,
+        "hstrt": 2,
+        "hend": 1
+      },
+      "candidate": true,
+      "magnitudes": [
+        1400.179281809212,
+        1409.9694492307021,
+        1405.3376545951155,
+        1403.542213007548
+      ],
+      "clicks": [
+        9,
+        7,
+        6,
+        8
+      ]
+    },
+    {
+      "fields": {
+        "tbl": 1,
+        "toff": 2,
+        "hstrt": 7,
+        "hend": 5
+      },
+      "candidate": true,
+      "magnitudes": [
+        1084.2590360551528,
+        1079.4264313129456,
+        1090.6802323661054,
+        1092.3842574909393
+      ],
+      "clicks": [
+        13,
+        12,
+        11,
+        15
+      ]
+    }
+  ],
+  "id": "b3dd65aa90337413"
+}

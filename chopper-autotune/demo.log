@@ -1,0 +1,43 @@
+Klipper settings for stepper_x: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_x1: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_y: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_y1: run_current=2.1, microsteps=64, interpolate=False
+Show on both motors together — diagonal move running motor A at 58 and motor B at 116 mm/s at once (both at resonance; head moves in X and Y): defaults vs tuned tbl1_toff4_hstrt7_hend10_tpfd1 / tbl3_toff6_hstrt0_hend0_tpfd1
+  head: F5502, M204 S5000
+  moves through the bed center, the longest from X34.4 Y222.9 to X306.6 Y132.1 (G-code coordinates); nearest a bed edge 34.4 mm, at 91.7 mm/s (kept: X 34.1, Y 35.5 mm)
+  for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
+  stepper_x: registers tbl1_toff4_hstrt7_hend10_tpfd1, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_x1: registers tbl1_toff4_hstrt7_hend10_tpfd1, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_y: registers tbl3_toff6_hstrt0_hend0_tpfd1, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_y1: registers tbl3_toff6_hstrt0_hend0_tpfd1, spreadCycle; run_current 2.1 A; its own enable pin
+note: Z is not homed: the head crosses most of the bed at the height it is at; clear clips, a brush or a purge bucket from its way, or home Z and raise it
+note: [motors_sync]: run G28 and SYNC_MOTORS before the run; the run keeps the motors on. A stop on heat switches them off with SET_STEPPER_ENABLE, and motors_sync does not see it (its applied flag stays true): run SYNC_MOTORS by hand after such a stop
+Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
+WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
+Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+stepper_x reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_x1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_y reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_y1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+
+>> round 1/2  >> DEFAULTS — listen (both motors)
+
+>> round 1/2  >> TUNED — listen (both motors)
+   => both motors, defaults 18001 -> tuned 9878: 1.82x less vibration
+
+>> round 2/2  >> TUNED — listen (both motors)
+
+>> round 2/2  >> DEFAULTS — listen (both motors)
+   => both motors, defaults 17237 -> tuned 9784: 1.76x less vibration
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+
+both motors together: 1.79x less vibration overall
+
+To see the gain of motor A, play only that motor: CHOPPER_DEMO MOTOR=A ROUNDS=2 REPEATS=2
+To see the gain of motor B, play only that motor: CHOPPER_DEMO MOTOR=B ROUNDS=2 REPEATS=2

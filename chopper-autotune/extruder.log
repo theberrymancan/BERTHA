@@ -1,0 +1,26 @@
+Extruder chopper tune: tmc2209, current registers {'tbl': 2, 'toff': 3, 'hstrt': 5, 'hend': 0}
+Registers the run tries: TBL=1:3 TOFF=1:8 HSTRT=0:7 HEND=0:15 MAX_HYSTERESIS=15
+  hotend will HEAT to 200C (filament stays in); scan 1..12 mm/s on stock registers; then a multi-start register descent at the resonance (about 356 candidates at 3s each, then four rounds with up to five settings)
+Heating hotend to 200C...
+the extruder reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active on the extruder: forcing spreadCycle
+Scanning filament speeds on Klipper-default registers...
+   1.0 mm/s: 730
+   2.0 mm/s: 752
+   3.0 mm/s: 824
+   4.0 mm/s: 811
+   5.0 mm/s: 836
+   6.0 mm/s: 884
+   7.0 mm/s: 1201
+   8.0 mm/s: 887
+   9.0 mm/s: 992
+  10.0 mm/s: 1206
+  11.0 mm/s: 1160
+  12.0 mm/s: 1162
+Resonant filament speed: 10.0 mm/s  (weak peak — the field may be flat here)
+Register descent at 10.0 mm/s...
+  tbl2_toff3_hstrt5_hend0 (yours): mean vibration 1269.4, 34 clicks, search edge penalty 2.8%
+  tbl1_toff2_hstrt7_hend0: mean vibration 1139.6, 44 clicks, search edge penalty 1.6%
+  tbl3_toff4_hstrt2_hend1: mean vibration 1404.8, 30 clicks, search edge penalty 4.9%
+  tbl1_toff2_hstrt7_hend5: mean vibration 1086.7, 51 clicks, search edge penalty 3.1%
+E at 10 mm/s: no clear improvement over your settings. Keeping 2/3/5/0.

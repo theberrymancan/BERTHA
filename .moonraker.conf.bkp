@@ -134,3 +134,13 @@ virtualenv = /home/theberrymancan/chopper-autotune/.venv
 requirements = requirements.txt
 system_dependencies = scripts/system-dependencies.json
 
+[update_manager phase_correction]
+type = git_repo
+path = ~/klipper-phase-correction
+origin = https://github.com/tetsu97/klipper-phase-correction.git
+primary_branch = main
+channel = stable
+managed_services = klipper
+info_tags = 
+	desc=Phase correction (Klipper plugin)
+

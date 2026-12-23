@@ -1,0 +1,27 @@
+{
+  "kind": "extruder",
+  "measured_at": 1797918348005198914,
+  "motors": "",
+  "lines": [
+    "E at 10 mm/s: no clear improvement over your settings. Keeping 2/3/5/0."
+  ],
+  "settings": {
+    "E": {
+      "run_current": 0.65,
+      "microsteps": 16.0,
+      "interpolate": true,
+      "driver": "2209",
+      "autotune": null,
+      "kinematics": "corexy",
+      "rotation_distance": 22.4224,
+      "stealthchop_threshold": 0.0,
+      "registers": {
+        "tbl": 2,
+        "toff": 3,
+        "hstrt": 5,
+        "hend": 0
+      }
+    }
+  },
+  "id": "d53470ac23858e90"
+}

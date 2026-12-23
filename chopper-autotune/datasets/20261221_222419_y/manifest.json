@@ -1,0 +1,200 @@
+{
+  "version": "0.3.0",
+  "created": "2026-12-22T04:24:19+00:00",
+  "klippy_socket": "/home/theberrymancan/printer_data/comms/klippy.sock",
+  "klipper_version": "v2026.12.00-1-gd13618c6-dirty",
+  "capture": "stream",
+  "axis": "y",
+  "stepper": "stepper_y",
+  "driver": "5160",
+  "motor_settings": {
+    "stepper_y": {
+      "run_current": 2.1,
+      "microsteps": 64,
+      "interpolate": false
+    },
+    "stepper_y1": {
+      "run_current": 2.1,
+      "microsteps": 64,
+      "interpolate": false
+    }
+  },
+  "fclk_hz": 12000000.0,
+  "accel_chip": "adxl345",
+  "kinematics": "corexy",
+  "baseline_registers": {
+    "tbl": 3,
+    "toff": 2,
+    "hstrt": 4,
+    "hend": 3,
+    "tpfd": 4
+  },
+  "autotune": null,
+  "forced_spreadcycle": true,
+  "audible_khz": 30.0,
+  "audible_weight": 0.25,
+  "skip_audible": false,
+  "ranges": {
+    "tbl": [
+      1,
+      3
+    ],
+    "toff": [
+      1,
+      8
+    ],
+    "hstrt": [
+      0,
+      7
+    ],
+    "hend": [
+      0,
+      15
+    ],
+    "tpfd": [
+      0,
+      15
+    ]
+  },
+  "max_hysteresis": 15,
+  "search": "descent",
+  "accel": 5000.0,
+  "measure_time": 1.25,
+  "trim": 0.1,
+  "iterations": 1,
+  "validate": 3,
+  "travel_distance": 147.691,
+  "speeds": [
+    116
+  ],
+  "total_moves": 904,
+  "motion": "rail",
+  "steppers": [
+    "stepper_y",
+    "stepper_y1"
+  ],
+  "vector": [
+    1.0,
+    -1.0
+  ],
+  "head_accel": 3535.534,
+  "edges": [
+    34.1,
+    35.5
+  ],
+  "noise_floor": "motors holding",
+  "cleanup_complete": true,
+  "descent_start": {
+    "tbl": 1,
+    "toff": 4,
+    "hstrt": 7,
+    "hend": 10,
+    "tpfd": 1
+  },
+  "descent_managed": {},
+  "winner": {
+    "tbl": 3,
+    "toff": 6,
+    "hstrt": 0,
+    "hend": 0,
+    "tpfd": 1
+  },
+  "kept": false,
+  "improvement": 1.49,
+  "final_rounds": {
+    "first": 3,
+    "count": 4,
+    "references": {
+      "yours": {
+        "tbl": 3,
+        "toff": 2,
+        "hstrt": 4,
+        "hend": 3,
+        "tpfd": 4
+      },
+      "defaults": {
+        "tbl": 2,
+        "toff": 3,
+        "hstrt": 5,
+        "hend": 2,
+        "tpfd": 4
+      }
+    }
+  },
+  "tune_comparison": {
+    "current": {
+      "tbl": 3,
+      "toff": 2,
+      "hstrt": 4,
+      "hend": 3,
+      "tpfd": 4
+    },
+    "yours": [
+      11248.442078046373,
+      11056.89328712919,
+      11207.66121339233,
+      11223.458938950456
+    ],
+    "defaults": [
+      12870.640741802094,
+      13008.975660440556,
+      12869.356402931608,
+      12884.317276042164
+    ],
+    "selected": [
+      8619.268523053495,
+      8641.22311128597,
+      8767.168808727403,
+      8669.404505991204
+    ],
+    "directions": [
+      9.1,
+      -27.3
+    ],
+    "lower_by_direction": [
+      0,
+      4
+    ],
+    "repeatability": {
+      "reference": "yours",
+      "forward": {
+        "selected": {
+          "count": 4,
+          "median": 3259.3430052331287,
+          "minimum": 3163.450396213082,
+          "maximum": 3380.108264177584,
+          "range_pct": 6.65,
+          "near_floor": false
+        },
+        "reference": {
+          "count": 4,
+          "median": 3001.639884667027,
+          "minimum": 2868.1883362597637,
+          "maximum": 3105.33382165936,
+          "range_pct": 7.9,
+          "near_floor": false
+        },
+        "within_range": false
+      },
+      "reverse": {
+        "selected": {
+          "count": 4,
+          "median": 14044.512345898507,
+          "minimum": 13958.700747804825,
+          "maximum": 14284.159787657383,
+          "range_pct": 2.32,
+          "near_floor": false
+        },
+        "reference": {
+          "count": 4,
+          "median": 19367.86300863912,
+          "minimum": 19131.687270672297,
+          "maximum": 19628.695819832985,
+          "range_pct": 2.57,
+          "near_floor": false
+        },
+        "within_range": false
+      }
+    }
+  }
+}

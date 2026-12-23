@@ -10,6 +10,7 @@ Motor A is a rail of 2 TMC5160 drivers (stepper_x, stepper_x1): one G1 of the he
   for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
   stepper_x: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
   stepper_x1: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+note: [motors_sync]: run G28 and SYNC_MOTORS before the run; the run keeps the motors on. A stop on heat switches them off with SET_STEPPER_ENABLE, and motors_sync does not see it (its applied flag stays true): run SYNC_MOTORS by hand after such a stop
 Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
 WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
 Plan: 51 speeds (20..120 step 2) -> 102 moves, capture stream, ETA 2m 15s
@@ -17,114 +18,877 @@ A rising curve without a peak may add up to 1020 additional moves through 1140 m
 Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
 note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
 note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
-Baseline noise: median magnitude 3999.8
+Baseline noise: median magnitude 2134.4
 stepper_x reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
 stealthChop is active: forcing spreadCycle for the test
 stepper_x1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
 stealthChop is active: forcing spreadCycle for the test
 Scanning with Klipper default registers tbl2_toff3_hstrt5_hend2_tpfd4 — the current tuning would mask the peaks
-[1/51] 20 mm/s: median 4142.7
-[2/51] 22 mm/s: median 4108.5
-[3/51] 24 mm/s: median 4117.4
-[4/51] 26 mm/s: median 4580.1
-[5/51] 28 mm/s: median 7116.9
-[6/51] 30 mm/s: median 4702.2
-[7/51] 32 mm/s: median 4564.1
-[8/51] 34 mm/s: median 4906.5
-[9/51] 36 mm/s: median 4439.3
-[10/51] 38 mm/s: median 4561.8
-[11/51] 40 mm/s: median 4758.2
-[12/51] 42 mm/s: median 4998.1
-[13/51] 44 mm/s: median 5237.2
-[14/51] 46 mm/s: median 5598.9
-[15/51] 48 mm/s: median 6100.5
-[16/51] 50 mm/s: median 7120.4
-[17/51] 52 mm/s: median 10371.1
-[18/51] 54 mm/s: median 17446.1
-[19/51] 56 mm/s: median 20242.7
-[20/51] 58 mm/s: median 17285.3
-[21/51] 60 mm/s: median 12798.1
-[22/51] 62 mm/s: median 8957.8
-[23/51] 64 mm/s: median 6096.3
-[24/51] 66 mm/s: median 4888.4
-[25/51] 68 mm/s: median 4307.7
-[26/51] 70 mm/s: median 4269.6
-[27/51] 72 mm/s: median 4280.5
-[28/51] 74 mm/s: median 4355.7
-[29/51] 76 mm/s: median 4376.7
-[30/51] 78 mm/s: median 4364.4
-[31/51] 80 mm/s: median 4186.4
-[32/51] 82 mm/s: median 4390.9
-[33/51] 84 mm/s: median 4688.7
-[34/51] 86 mm/s: median 4252.3
-[35/51] 88 mm/s: median 4317.4
-[36/51] 90 mm/s: median 4341.4
-[37/51] 92 mm/s: median 4405.8
-[38/51] 94 mm/s: median 4504.6
-[39/51] 96 mm/s: median 4570.0
-[40/51] 98 mm/s: median 4607.1
-[41/51] 100 mm/s: median 4664.3
-[42/51] 102 mm/s: median 5069.0
-[43/51] 104 mm/s: median 5201.0
-[44/51] 106 mm/s: median 5628.5
-[45/51] 108 mm/s: median 6807.6
-[46/51] 110 mm/s: median 8463.2
-[47/51] 112 mm/s: median 8779.7
-[48/51] 114 mm/s: median 8049.1
-[49/51] 116 mm/s: median 7120.0
-[50/51] 118 mm/s: median 6847.5
-[51/51] 120 mm/s: median 6649.2
+[1/51] 20 mm/s: median 2053.6
+[2/51] 22 mm/s: median 1877.8
+[3/51] 24 mm/s: median 2000.8
+[4/51] 26 mm/s: median 2445.7
+[5/51] 28 mm/s: median 4051.3
+[6/51] 30 mm/s: median 3751.2
+[7/51] 32 mm/s: median 3239.8
+[8/51] 34 mm/s: median 2302.7
+[9/51] 36 mm/s: median 2248.4
+[10/51] 38 mm/s: median 2792.7
+[11/51] 40 mm/s: median 2465.9
+[12/51] 42 mm/s: median 3180.3
+[13/51] 44 mm/s: median 2892.4
+[14/51] 46 mm/s: median 3009.2
+[15/51] 48 mm/s: median 3254.7
+[16/51] 50 mm/s: median 3949.4
+[17/51] 52 mm/s: median 5358.1
+[18/51] 54 mm/s: median 9299.4
+[19/51] 56 mm/s: median 14273.6
+[20/51] 58 mm/s: median 14033.3
+[21/51] 60 mm/s: median 10328.3
+[22/51] 62 mm/s: median 7325.7
+[23/51] 64 mm/s: median 4304.5
+[24/51] 66 mm/s: median 3202.6
+[25/51] 68 mm/s: median 2216.1
+[26/51] 70 mm/s: median 1847.0
+[27/51] 72 mm/s: median 1722.6
+[28/51] 74 mm/s: median 1750.1
+[29/51] 76 mm/s: median 1717.8
+[30/51] 78 mm/s: median 1606.4
+[31/51] 80 mm/s: median 1666.8
+[32/51] 82 mm/s: median 2011.2
+[33/51] 84 mm/s: median 2324.4
+[34/51] 86 mm/s: median 2434.3
+[35/51] 88 mm/s: median 2348.1
+[36/51] 90 mm/s: median 2376.0
+[37/51] 92 mm/s: median 2382.5
+[38/51] 94 mm/s: median 2714.3
+[39/51] 96 mm/s: median 2641.1
+[40/51] 98 mm/s: median 2791.6
+[41/51] 100 mm/s: median 2953.4
+[42/51] 102 mm/s: median 3598.1
+[43/51] 104 mm/s: median 4131.6
+[44/51] 106 mm/s: median 4300.6
+[45/51] 108 mm/s: median 7028.1
+[46/51] 110 mm/s: median 9875.4
+[47/51] 112 mm/s: median 11953.5
+[48/51] 114 mm/s: median 11972.0
+[49/51] 116 mm/s: median 10040.4
+[50/51] 118 mm/s: median 7842.8
+[51/51] 120 mm/s: median 7480.4
 Restoring registers, homing
 note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
-Done in 3m: report /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_210913_speed_x/report.html
-Resonance peaks: 56 mm/s (magnitude 20243)
+Done in 3m: report /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_215156_speed_x/report.html
+Resonance peaks: 58 mm/s (magnitude 14033), 114 mm/s (magnitude 11972)
 Driver tmc5160 on stepper_x (motor A), accelerometer adxl345, kinematics corexy, baseline {'tbl': 3, 'toff': 2, 'hstrt': 4, 'hend': 3, 'tpfd': 4}
 Klipper settings for stepper_x: run_current=2.1, microsteps=64, interpolate=False
 Klipper settings for stepper_x1: run_current=2.1, microsteps=64, interpolate=False
 Motor A is a rail of 2 TMC5160 drivers (stepper_x, stepper_x1): one G1 of the head moves them together on the X+Y diagonal (motor B holds still); speeds and accels in belt mm, as on one motor
-  head: F2376 for 56 mm/s of belt, M204 S3536 for 5000 mm/s2 of belt
+  head: F2461 for 58 mm/s of belt, M204 S3536 for 5000 mm/s2 of belt
   max_velocity 900 caps the belt at 1273 mm/s
-  moves through the bed center, the longest from X152.8 Y159.8 to X188.2 Y195.2 (G-code coordinates); nearest a bed edge 152.8 mm, at 56 mm/s (kept: X 34.1, Y 35.5 mm)
+  moves through the bed center, the longest from X152.2 Y159.2 to X188.8 Y195.8 (G-code coordinates); nearest a bed edge 152.2 mm, at 58 mm/s (kept: X 34.1, Y 35.5 mm)
   for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
   stepper_x: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
   stepper_x1: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+note: [motors_sync]: run G28 and SYNC_MOTORS before the run; the run keeps the motors on. A stop on heat switches them off with SET_STEPPER_ENABLE, and motors_sync does not see it (its applied flag stays true): run SYNC_MOTORS by hand after such a stop
 Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
 WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
-Plan: multi-start coordinate descent, about 416 candidates -> about 904 moves of 70.6mm, capture stream, ETA 23m 41s
+Plan: multi-start coordinate descent, about 416 candidates -> about 904 moves of 73.2mm, capture stream, ETA 23m 42s
 Registers the run tries: TBL=1:3 TOFF=1:8 HSTRT=0:7 HEND=0:15 TPFD=0:15 MAX_HYSTERESIS=15
 Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
 note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
 note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
-Traceback (most recent call last):
-  File "/home/theberrymancan/chopper-autotune/.venv/bin/chopper-autotune", line 6, in <module>
-    sys.exit(main())
-             ~~~~^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/cli.py", line 684, in main
-    return dispatch(args)
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/cli.py", line 713, in dispatch
-    return run_tune(args)
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/tune.py", line 218, in run_tune
-    code, root = collect(kl, search, popup=False)
-                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/collect.py", line 2441, in collect
-    motion.prepare()
-    ~~~~~~~~~~~~~~^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/rail.py", line 441, in prepare
-    self.home()
-    ~~~~~~~~~^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/rail.py", line 473, in home
-    home_xy(self.kl, 'M204 S%s\nG28 X Y\nG90\nM204 S%.3f\nG1 X%.3f Y%.3f F%d\nM400'
-    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-            % (self.limits['max_accel'], self.asked / self.k, center[0], center[1],
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-               APPROACH_FEED))
-               ^^^^^^^^^^^^^^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/collect.py", line 632, in home_xy
-    kl.gcode(script)
-    ~~~~~~~~^^^^^^^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/klippy.py", line 248, in gcode
-    return self.request('gcode/script', {'script': script})
-           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/theberrymancan/chopper-autotune/chopper_autotune/klippy.py", line 244, in request
-    raise KlippyError('%s failed: %s' % (method, error.get('message', error)))
-chopper_autotune.klippy.KlippyError: gcode/script failed: No trigger on x after full movement
+Baseline noise: median magnitude 752.9
+stepper_x reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_x1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+  tbl3_toff2_hstrt4_hend3_tpfd4 -> 21103.2
+  tbl1_toff2_hstrt4_hend3_tpfd4 -> 9338.3
+  tbl1_toff3_hstrt4_hend3_tpfd4 -> 9418.5
+  tbl1_toff4_hstrt4_hend3_tpfd4 -> 9344.3
+  tbl1_toff5_hstrt4_hend3_tpfd4 -> 10963.2 audible
+  tbl1_toff6_hstrt4_hend3_tpfd4 -> 11328.0 audible
+  tbl1_toff7_hstrt4_hend3_tpfd4 -> 11093.2 audible
+  tbl1_toff8_hstrt4_hend3_tpfd4 -> 11157.3 audible
+  tbl2_toff1_hstrt4_hend3_tpfd4 -> 15418.1
+  tbl2_toff2_hstrt4_hend3_tpfd4 -> 14974.1
+  tbl2_toff3_hstrt4_hend3_tpfd4 -> 14811.0
+  tbl2_toff4_hstrt4_hend3_tpfd4 -> 15237.5
+  tbl2_toff5_hstrt4_hend3_tpfd4 -> 17380.5 audible
+  tbl2_toff6_hstrt4_hend3_tpfd4 -> 18018.5 audible
+  tbl2_toff7_hstrt4_hend3_tpfd4 -> 15406.1 audible
+  tbl2_toff8_hstrt4_hend3_tpfd4 -> 17506.9 audible
+  tbl3_toff1_hstrt4_hend3_tpfd4 -> 22271.9
+  tbl3_toff3_hstrt4_hend3_tpfd4 -> 22595.1
+  tbl3_toff4_hstrt4_hend3_tpfd4 -> 26829.8 audible
+  tbl3_toff5_hstrt4_hend3_tpfd4 -> 26867.3 audible
+  tbl3_toff6_hstrt4_hend3_tpfd4 -> 26411.7 audible
+  tbl3_toff7_hstrt4_hend3_tpfd4 -> 26360.7 audible
+  tbl3_toff8_hstrt4_hend3_tpfd4 -> 26742.1 audible
+  tbl1_toff2_hstrt0_hend3_tpfd4 -> 14680.4
+  tbl1_toff2_hstrt1_hend3_tpfd4 -> 13112.0
+  tbl1_toff2_hstrt2_hend3_tpfd4 -> 11643.2
+  tbl1_toff2_hstrt3_hend3_tpfd4 -> 10624.3
+  tbl1_toff2_hstrt5_hend3_tpfd4 -> 8682.7
+  tbl1_toff2_hstrt6_hend3_tpfd4 -> 7679.4
+  tbl1_toff2_hstrt7_hend3_tpfd4 -> 6761.4
+  tbl1_toff2_hstrt7_hend0_tpfd4 -> 9350.0
+  tbl1_toff2_hstrt7_hend1_tpfd4 -> 8482.0
+  tbl1_toff2_hstrt7_hend2_tpfd4 -> 7451.2
+  tbl1_toff2_hstrt7_hend4_tpfd4 -> 5640.8
+  tbl1_toff2_hstrt7_hend5_tpfd4 -> 4730.4
+  tbl1_toff2_hstrt7_hend6_tpfd4 -> 4100.5
+  tbl1_toff2_hstrt7_hend7_tpfd4 -> 3794.8
+  tbl1_toff2_hstrt7_hend8_tpfd4 -> 3539.8
+  tbl1_toff2_hstrt7_hend9_tpfd4 -> 3518.7
+  tbl1_toff2_hstrt7_hend10_tpfd4 -> 3442.9
+  tbl1_toff3_hstrt7_hend10_tpfd4 -> 3002.7
+  tbl1_toff4_hstrt7_hend10_tpfd4 -> 2661.9
+  tbl1_toff5_hstrt7_hend10_tpfd4 -> 3245.5 audible
+  tbl1_toff6_hstrt7_hend10_tpfd4 -> 3182.0 audible
+  tbl1_toff7_hstrt7_hend10_tpfd4 -> 3460.4 audible
+  tbl1_toff8_hstrt7_hend10_tpfd4 -> 3507.2 audible
+  tbl2_toff1_hstrt7_hend10_tpfd4 -> 5679.3
+  tbl2_toff2_hstrt7_hend10_tpfd4 -> 6424.3
+  tbl2_toff3_hstrt7_hend10_tpfd4 -> 5911.0
+  tbl2_toff4_hstrt7_hend10_tpfd4 -> 7010.4
+  tbl2_toff5_hstrt7_hend10_tpfd4 -> 8421.0 audible
+  tbl2_toff6_hstrt7_hend10_tpfd4 -> 8796.4 audible
+  tbl2_toff7_hstrt7_hend10_tpfd4 -> 4518.1 audible
+  tbl2_toff8_hstrt7_hend10_tpfd4 -> 5946.9 audible
+  tbl3_toff1_hstrt7_hend10_tpfd4 -> 13931.2
+  tbl3_toff2_hstrt7_hend10_tpfd4 -> 14122.6
+  tbl3_toff3_hstrt7_hend10_tpfd4 -> 15057.9
+  tbl3_toff4_hstrt7_hend10_tpfd4 -> 17311.2 audible
+  tbl3_toff5_hstrt7_hend10_tpfd4 -> 16897.5 audible
+  tbl3_toff6_hstrt7_hend10_tpfd4 -> 17157.3 audible
+  tbl3_toff7_hstrt7_hend10_tpfd4 -> 15276.9 audible
+  tbl3_toff8_hstrt7_hend10_tpfd4 -> 16890.3 audible
+  tbl1_toff4_hstrt0_hend10_tpfd4 -> 9509.7
+  tbl1_toff4_hstrt1_hend10_tpfd4 -> 8372.7
+  tbl1_toff4_hstrt2_hend10_tpfd4 -> 6557.3
+  tbl1_toff4_hstrt3_hend10_tpfd4 -> 4893.6
+  tbl1_toff4_hstrt4_hend10_tpfd4 -> 4297.8
+  tbl1_toff4_hstrt5_hend10_tpfd4 -> 3639.7
+  tbl1_toff4_hstrt6_hend10_tpfd4 -> 2880.8
+  tbl1_toff4_hstrt7_hend0_tpfd4 -> 10305.7
+  tbl1_toff4_hstrt7_hend1_tpfd4 -> 9386.6
+  tbl1_toff4_hstrt7_hend2_tpfd4 -> 8405.3
+  tbl1_toff4_hstrt7_hend3_tpfd4 -> 7474.3
+  tbl1_toff4_hstrt7_hend4_tpfd4 -> 6819.0
+  tbl1_toff4_hstrt7_hend5_tpfd4 -> 5871.6
+  tbl1_toff4_hstrt7_hend6_tpfd4 -> 4859.8
+  tbl1_toff4_hstrt7_hend7_tpfd4 -> 4278.0
+  tbl1_toff4_hstrt7_hend8_tpfd4 -> 3606.3
+  tbl1_toff4_hstrt7_hend9_tpfd4 -> 3081.3
+  tbl1_toff4_hstrt7_hend10_tpfd0 -> 3249.4
+  tbl1_toff4_hstrt7_hend10_tpfd1 -> 2784.8
+  tbl1_toff4_hstrt7_hend10_tpfd2 -> 2915.1
+  tbl1_toff4_hstrt7_hend10_tpfd3 -> 3143.7
+  tbl1_toff4_hstrt7_hend10_tpfd5 -> 2901.2
+  tbl1_toff4_hstrt7_hend10_tpfd6 -> 3181.3
+  tbl1_toff4_hstrt7_hend10_tpfd7 -> 3168.9
+  tbl1_toff4_hstrt7_hend10_tpfd8 -> 3222.9
+  tbl1_toff4_hstrt7_hend10_tpfd9 -> 3465.1
+  tbl1_toff4_hstrt7_hend10_tpfd10 -> 3705.4
+  tbl1_toff4_hstrt7_hend10_tpfd11 -> 3617.3
+  tbl1_toff4_hstrt7_hend10_tpfd12 -> 4080.0
+  tbl1_toff4_hstrt7_hend10_tpfd13 -> 4324.5
+  tbl1_toff4_hstrt7_hend10_tpfd14 -> 4329.4
+  tbl1_toff4_hstrt7_hend10_tpfd15 -> 4862.6
+  tbl1_toff2_hstrt3_hend0_tpfd4 -> 14290.8
+  tbl1_toff3_hstrt3_hend0_tpfd4 -> 14489.0
+  tbl1_toff4_hstrt3_hend0_tpfd4 -> 14009.2
+  tbl1_toff5_hstrt3_hend0_tpfd4 -> 16838.8 audible
+  tbl1_toff6_hstrt3_hend0_tpfd4 -> 17259.4 audible
+  tbl1_toff7_hstrt3_hend0_tpfd4 -> 17077.9 audible
+  tbl1_toff8_hstrt3_hend0_tpfd4 -> 17124.4 audible
+  tbl2_toff1_hstrt3_hend0_tpfd4 -> 20893.7
+  tbl2_toff2_hstrt3_hend0_tpfd4 -> 19872.9
+  tbl2_toff3_hstrt3_hend0_tpfd4 -> 20256.8
+  tbl2_toff4_hstrt3_hend0_tpfd4 -> 19985.2
+  tbl2_toff5_hstrt3_hend0_tpfd4 -> 23802.1 audible
+  tbl2_toff6_hstrt3_hend0_tpfd4 -> 23539.9 audible
+  tbl2_toff7_hstrt3_hend0_tpfd4 -> 21714.7 audible
+  tbl2_toff8_hstrt3_hend0_tpfd4 -> 23016.5 audible
+  tbl3_toff1_hstrt3_hend0_tpfd4 -> 26413.7
+  tbl3_toff2_hstrt3_hend0_tpfd4 -> 26945.3
+  tbl3_toff3_hstrt3_hend0_tpfd4 -> 27327.3
+  tbl3_toff4_hstrt3_hend0_tpfd4 -> 31894.6 audible
+  tbl3_toff5_hstrt3_hend0_tpfd4 -> 31597.8 audible
+  tbl3_toff6_hstrt3_hend0_tpfd4 -> 30951.9 audible
+  tbl3_toff7_hstrt3_hend0_tpfd4 -> 30506.8 audible
+  tbl3_toff8_hstrt3_hend0_tpfd4 -> 31156.4 audible
+  tbl1_toff4_hstrt0_hend0_tpfd4 -> 18333.4
+  tbl1_toff4_hstrt1_hend0_tpfd4 -> 17140.8
+  tbl1_toff4_hstrt2_hend0_tpfd4 -> 15505.0
+  tbl1_toff4_hstrt4_hend0_tpfd4 -> 12838.3
+  tbl1_toff4_hstrt5_hend0_tpfd4 -> 11964.2
+  tbl1_toff4_hstrt6_hend0_tpfd4 -> 11263.3
+  tbl1_toff2_hstrt3_hend7_tpfd4 -> 7149.7
+  tbl1_toff3_hstrt3_hend7_tpfd4 -> 8033.6
+  tbl1_toff4_hstrt3_hend7_tpfd4 -> 7867.8
+  tbl1_toff5_hstrt3_hend7_tpfd4 -> 9868.7 audible
+  tbl1_toff6_hstrt3_hend7_tpfd4 -> 10276.7 audible
+  tbl1_toff7_hstrt3_hend7_tpfd4 -> 10176.6 audible
+  tbl1_toff8_hstrt3_hend7_tpfd4 -> 10654.4 audible
+  tbl2_toff1_hstrt3_hend7_tpfd4 -> 13304.6
+  tbl2_toff2_hstrt3_hend7_tpfd4 -> 13051.9
+  tbl2_toff3_hstrt3_hend7_tpfd4 -> 13114.3
+  tbl2_toff4_hstrt3_hend7_tpfd4 -> 14581.7
+  tbl2_toff5_hstrt3_hend7_tpfd4 -> 17318.7 audible
+  tbl2_toff6_hstrt3_hend7_tpfd4 -> 17878.3 audible
+  tbl2_toff7_hstrt3_hend7_tpfd4 -> 13645.1 audible
+  tbl2_toff8_hstrt3_hend7_tpfd4 -> 16071.9 audible
+  tbl3_toff1_hstrt3_hend7_tpfd4 -> 22022.1
+  tbl3_toff2_hstrt3_hend7_tpfd4 -> 22231.6
+  tbl3_toff3_hstrt3_hend7_tpfd4 -> 22699.7
+  tbl3_toff4_hstrt3_hend7_tpfd4 -> 26912.1 audible
+  tbl3_toff5_hstrt3_hend7_tpfd4 -> 26997.9 audible
+  tbl3_toff6_hstrt3_hend7_tpfd4 -> 25734.8 audible
+  tbl3_toff7_hstrt3_hend7_tpfd4 -> 25369.1 audible
+  tbl3_toff8_hstrt3_hend7_tpfd4 -> 25775.0 audible
+  tbl1_toff2_hstrt0_hend7_tpfd4 -> 11167.5
+  tbl1_toff2_hstrt1_hend7_tpfd4 -> 9703.8
+  tbl1_toff2_hstrt2_hend7_tpfd4 -> 8242.4
+  tbl1_toff2_hstrt4_hend7_tpfd4 -> 6095.9
+  tbl1_toff2_hstrt5_hend7_tpfd4 -> 5248.6
+  tbl1_toff2_hstrt6_hend7_tpfd4 -> 4581.2
+  tbl1_toff2_hstrt2_hend15_tpfd4 -> 3589.4
+  tbl1_toff3_hstrt2_hend15_tpfd4 -> 3443.3
+  tbl1_toff4_hstrt2_hend15_tpfd4 -> 3648.4
+  tbl1_toff5_hstrt2_hend15_tpfd4 -> 4771.9 audible
+  tbl1_toff6_hstrt2_hend15_tpfd4 -> 5145.7 audible
+  tbl1_toff7_hstrt2_hend15_tpfd4 -> 6008.3 audible
+  tbl1_toff8_hstrt2_hend15_tpfd4 -> 6286.9 audible
+  tbl2_toff1_hstrt2_hend15_tpfd4 -> 6344.0
+  tbl2_toff2_hstrt2_hend15_tpfd4 -> 7236.4
+  tbl2_toff3_hstrt2_hend15_tpfd4 -> 7538.0
+  tbl2_toff4_hstrt2_hend15_tpfd4 -> 8991.9
+  tbl2_toff5_hstrt2_hend15_tpfd4 -> 11389.1 audible
+  tbl2_toff6_hstrt2_hend15_tpfd4 -> 11778.9 audible
+  tbl2_toff7_hstrt2_hend15_tpfd4 -> 7462.9 audible
+  tbl2_toff8_hstrt2_hend15_tpfd4 -> 10653.3 audible
+  tbl3_toff1_hstrt2_hend15_tpfd4 -> 15815.3
+  tbl3_toff2_hstrt2_hend15_tpfd4 -> 16018.9
+  tbl3_toff3_hstrt2_hend15_tpfd4 -> 17158.1
+  tbl3_toff4_hstrt2_hend15_tpfd4 -> 20478.8 audible
+  tbl3_toff5_hstrt2_hend15_tpfd4 -> 20655.3 audible
+  tbl3_toff6_hstrt2_hend15_tpfd4 -> 21013.8 audible
+  tbl3_toff7_hstrt2_hend15_tpfd4 -> 18945.2 audible
+  tbl3_toff8_hstrt2_hend15_tpfd4 -> 20804.7 audible
+  tbl1_toff3_hstrt0_hend15_tpfd4 -> 5537.0
+  tbl1_toff3_hstrt1_hend15_tpfd4 -> 4584.5
+  tbl1_toff3_hstrt2_hend0_tpfd4 -> 15092.2
+  tbl1_toff3_hstrt2_hend1_tpfd4 -> 14059.3
+  tbl1_toff3_hstrt2_hend2_tpfd4 -> 13378.1
+  tbl1_toff3_hstrt2_hend3_tpfd4 -> 12663.0
+  tbl1_toff3_hstrt2_hend4_tpfd4 -> 11842.9
+  tbl1_toff3_hstrt2_hend5_tpfd4 -> 10817.9
+  tbl1_toff3_hstrt2_hend6_tpfd4 -> 9989.3
+  tbl1_toff3_hstrt2_hend7_tpfd4 -> 9193.4
+  tbl1_toff3_hstrt2_hend8_tpfd4 -> 8214.2
+  tbl1_toff3_hstrt2_hend9_tpfd4 -> 7309.8
+  tbl1_toff3_hstrt2_hend10_tpfd4 -> 6780.1
+  tbl1_toff3_hstrt2_hend11_tpfd4 -> 5873.0
+  tbl1_toff3_hstrt2_hend12_tpfd4 -> 5347.5
+  tbl1_toff3_hstrt2_hend13_tpfd4 -> 4701.7
+  tbl1_toff3_hstrt2_hend14_tpfd4 -> 4035.2
+  tbl1_toff3_hstrt2_hend15_tpfd0 -> 3269.3
+  tbl1_toff3_hstrt2_hend15_tpfd1 -> 3748.5
+  tbl1_toff3_hstrt2_hend15_tpfd2 -> 3669.4
+  tbl1_toff3_hstrt2_hend15_tpfd3 -> 3271.2
+  tbl1_toff3_hstrt2_hend15_tpfd5 -> 3254.9
+  tbl1_toff3_hstrt2_hend15_tpfd6 -> 4135.2
+  tbl1_toff3_hstrt2_hend15_tpfd7 -> 4020.8
+  tbl1_toff3_hstrt2_hend15_tpfd8 -> 4086.7
+  tbl1_toff3_hstrt2_hend15_tpfd9 -> 4306.4
+  tbl1_toff3_hstrt2_hend15_tpfd10 -> 3792.6
+  tbl1_toff3_hstrt2_hend15_tpfd11 -> 5217.4
+  tbl1_toff3_hstrt2_hend15_tpfd12 -> 4167.1
+  tbl1_toff3_hstrt2_hend15_tpfd13 -> 5660.7
+  tbl1_toff3_hstrt2_hend15_tpfd14 -> 5365.7
+  tbl1_toff3_hstrt2_hend15_tpfd15 -> 5476.7
+Descent best tbl1_toff4_hstrt7_hend10_tpfd4
+Validating 3 candidate(s) with 2 extra iterations each
+Validating 1 candidate(s) with 2 extra iterations each
+Measuring tbl1_toff4_hstrt7_hend10_tpfd1 / tbl2_toff3_hstrt5_hend2_tpfd4 / tbl3_toff2_hstrt4_hend3_tpfd4 back to back, 4 rounds: the gain is counted on these moves
+Restoring baseline registers, homing
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+
+rank  tbl  toff  hstrt  hend  tpfd  magnitude   spread   n clicks   f_chop 
+1       1     4      7    10     1     2532.7   1148.3  14      0  34.1kHz 
+2       1     4      7    10     5     2630.4   1184.9   6      0  34.1kHz 
+3       1     4      7    10     4     2632.3   1146.0   6      0  34.1kHz 
+4       1     4      7    10     2     2691.1   1254.3   2      0  34.1kHz 
+5       1     3      7    10     4     2838.1   2425.9   2      0  41.7kHz 
+6       1     4      6    10     4     2784.5   1304.8   6      0  34.1kHz 
+7       1     4      7     9     4     2852.8   1164.0   2      0  34.1kHz 
+8       1     4      7    10     3     2902.1   1335.1   2      0  34.1kHz 
+9       1     4      7    10     7     2925.4   1355.5   2      0  34.1kHz 
+10      1     4      7    10     6     2936.8   1217.2   2      0  34.1kHz 
+
+vs Klipper defaults tbl2_toff3_hstrt5_hend2_tpfd4, back to back: 5.59x less vibration, lower in each of 4 rounds (13978 -> 2499)
+Final mean at 58 mm/s vs yours: forward -86.8%, reverse -90.2%
+Final mean at 58 mm/s vs defaults: forward -80.2%, reverse -84.3%
+
+Recommended for printer.cfg:
+
+[tmc5160 stepper_x]
+driver_TBL: 1
+driver_TOFF: 4
+driver_HSTRT: 7
+driver_HEND: 10
+driver_TPFD: 1
+
+[tmc5160 stepper_x1]
+driver_TBL: 1
+driver_TOFF: 4
+driver_HSTRT: 7
+driver_HEND: 10
+driver_TPFD: 1
+Done in 24m: 454 ok, 0 failed -> /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_215541_x
+=== Motor B ===
+Driver tmc5160 on stepper_y (motor B), accelerometer adxl345, kinematics corexy, registers {'tbl': 3, 'toff': 2, 'hstrt': 4, 'hend': 3, 'tpfd': 4}
+Klipper settings for stepper_y: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_y1: run_current=2.1, microsteps=64, interpolate=False
+Motor B is a rail of 2 TMC5160 drivers (stepper_y, stepper_y1): one G1 of the head moves them together on the X-Y diagonal (motor A holds still); speeds and accels in belt mm, as on one motor
+  head: F849-5091 for 20-120 mm/s of belt, M204 S3536 for 5000 mm/s2 of belt
+  max_velocity 900 caps the belt at 1273 mm/s
+  a curve still rising at the top extends the scan up to 1140 mm/s
+  moves through the bed center, the longest from X139.8 Y208.2 to X201.2 Y146.8 (G-code coordinates); nearest a bed edge 139.8 mm, at 120 mm/s (kept: X 34.1, Y 35.5 mm)
+  for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
+  stepper_y: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_y1: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+note: [motors_sync]: run G28 and SYNC_MOTORS before the run; the run keeps the motors on. A stop on heat switches them off with SET_STEPPER_ENABLE, and motors_sync does not see it (its applied flag stays true): run SYNC_MOTORS by hand after such a stop
+Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
+WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
+Plan: 51 speeds (20..120 step 2) -> 102 moves, capture stream, ETA 2m 15s
+A rising curve without a peak may add up to 1020 additional moves through 1140 mm/s.
+Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+Baseline noise: median magnitude 684.4
+stepper_y reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_y1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+Scanning with Klipper default registers tbl2_toff3_hstrt5_hend2_tpfd4 — the current tuning would mask the peaks
+[1/51] 20 mm/s: median 2011.0
+[2/51] 22 mm/s: median 1484.1
+[3/51] 24 mm/s: median 1369.8
+[4/51] 26 mm/s: median 1946.1
+[5/51] 28 mm/s: median 3340.5
+[6/51] 30 mm/s: median 3671.9
+[7/51] 32 mm/s: median 2552.3
+[8/51] 34 mm/s: median 1702.2
+[9/51] 36 mm/s: median 1476.6
+[10/51] 38 mm/s: median 1942.4
+[11/51] 40 mm/s: median 1719.2
+[12/51] 42 mm/s: median 1608.5
+[13/51] 44 mm/s: median 1261.1
+[14/51] 46 mm/s: median 1213.4
+[15/51] 48 mm/s: median 1307.9
+[16/51] 50 mm/s: median 1246.6
+[17/51] 52 mm/s: median 1524.6
+[18/51] 54 mm/s: median 1746.2
+[19/51] 56 mm/s: median 2459.9
+[20/51] 58 mm/s: median 3399.1
+[21/51] 60 mm/s: median 3205.6
+[22/51] 62 mm/s: median 4654.7
+[23/51] 64 mm/s: median 4217.5
+[24/51] 66 mm/s: median 2516.3
+[25/51] 68 mm/s: median 2067.8
+[26/51] 70 mm/s: median 1630.0
+[27/51] 72 mm/s: median 1565.3
+[28/51] 74 mm/s: median 1613.8
+[29/51] 76 mm/s: median 1842.9
+[30/51] 78 mm/s: median 1985.4
+[31/51] 80 mm/s: median 1707.7
+[32/51] 82 mm/s: median 1814.9
+[33/51] 84 mm/s: median 1814.2
+[34/51] 86 mm/s: median 1706.5
+[35/51] 88 mm/s: median 1698.4
+[36/51] 90 mm/s: median 1664.8
+[37/51] 92 mm/s: median 1703.1
+[38/51] 94 mm/s: median 1827.3
+[39/51] 96 mm/s: median 1868.6
+[40/51] 98 mm/s: median 1871.5
+[41/51] 100 mm/s: median 2061.2
+[42/51] 102 mm/s: median 2546.7
+[43/51] 104 mm/s: median 2791.2
+[44/51] 106 mm/s: median 4641.4
+[45/51] 108 mm/s: median 4986.3
+[46/51] 110 mm/s: median 5926.3
+[47/51] 112 mm/s: median 9833.6
+[48/51] 114 mm/s: median 13737.7
+[49/51] 116 mm/s: median 12928.1
+[50/51] 118 mm/s: median 10288.3
+[51/51] 120 mm/s: median 8219.3
+Restoring registers, homing
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+Done in 3m: report /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_222040_speed_y/report.html
+Resonance peaks: 62 mm/s (magnitude 4655), 116 mm/s (magnitude 12928)
+Driver tmc5160 on stepper_y (motor B), accelerometer adxl345, kinematics corexy, baseline {'tbl': 3, 'toff': 2, 'hstrt': 4, 'hend': 3, 'tpfd': 4}
+Klipper settings for stepper_y: run_current=2.1, microsteps=64, interpolate=False
+Klipper settings for stepper_y1: run_current=2.1, microsteps=64, interpolate=False
+Motor B is a rail of 2 TMC5160 drivers (stepper_y, stepper_y1): one G1 of the head moves them together on the X-Y diagonal (motor A holds still); speeds and accels in belt mm, as on one motor
+  head: F4921 for 116 mm/s of belt, M204 S3536 for 5000 mm/s2 of belt
+  max_velocity 900 caps the belt at 1273 mm/s
+  moves through the bed center, the longest from X133.6 Y214.4 to X207.4 Y140.6 (G-code coordinates); nearest a bed edge 133.6 mm, at 116 mm/s (kept: X 34.1, Y 35.5 mm)
+  for the moves: minimum_cruise_ratio 0.5 -> 0, input shaper (by config X 110.4 Hz, Y 73.6 Hz) -> off (every homing runs on your own settings)
+  stepper_y: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+  stepper_y1: registers tbl3_toff2_hstrt4_hend3_tpfd4, spreadCycle; run_current 2.1 A; its own enable pin
+note: [motors_sync]: run G28 and SYNC_MOTORS before the run; the run keeps the motors on. A stop on heat switches them off with SET_STEPPER_ENABLE, and motors_sync does not see it (its applied flag stays true): run SYNC_MOTORS by hand after such a stop
+Every X/Y motor holds under current the whole run: stepper_x its run_current 2.1 A, stepper_x1 its run_current 2.1 A, stepper_y its run_current 2.1 A, stepper_y1 its run_current 2.1 A
+WARNING: stepper_x, stepper_x1, stepper_y, stepper_y1 stay at their full run_current the whole run, the waiting ones too, so a waiting driver heats like a moving one: cool the drivers (#133). Klipper advises against a hold_current below run_current: a change of current can move a motor
+Plan: multi-start coordinate descent, about 416 candidates -> about 904 moves of 147.7mm, capture stream, ETA 24m 03s
+Registers the run tries: TBL=1:3 TOFF=1:8 HSTRT=0:7 HEND=0:15 TPFD=0:15 MAX_HYSTERESIS=15
+Preparing: home XY and go to the center; every X/Y motor stays on until the run ends
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+Baseline noise: median magnitude 844.6
+stepper_y reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+stepper_y1 reports stealthChop although the config does not enable it for moves (stealthchop_threshold: 0 keeps it at standstill; klipper_tmc_autotune turns it on at runtime: silent and autoswitch goals, and its default auto goal on Z and the extruder with a motor above 0.3 Nm)
+stealthChop is active: forcing spreadCycle for the test
+Seeded from /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_215541_x: starting at tbl1_toff4_hstrt7_hend10_tpfd1
+  tbl1_toff4_hstrt7_hend10_tpfd1 -> 13859.6
+  tbl1_toff2_hstrt7_hend10_tpfd1 -> 14421.1
+  tbl1_toff3_hstrt7_hend10_tpfd1 -> 14260.1
+  tbl1_toff5_hstrt7_hend10_tpfd1 -> 14941.2 audible
+  tbl1_toff6_hstrt7_hend10_tpfd1 -> 15820.6 audible
+  tbl1_toff7_hstrt7_hend10_tpfd1 -> 14878.6 audible
+  tbl1_toff8_hstrt7_hend10_tpfd1 -> 15712.1 audible
+  tbl2_toff1_hstrt7_hend10_tpfd1 -> 15389.7
+  tbl2_toff2_hstrt7_hend10_tpfd1 -> 14898.0
+  tbl2_toff3_hstrt7_hend10_tpfd1 -> 13693.7
+  tbl2_toff4_hstrt7_hend10_tpfd1 -> 13023.7
+  tbl2_toff5_hstrt7_hend10_tpfd1 -> 17519.2 audible
+  tbl2_toff6_hstrt7_hend10_tpfd1 -> 13811.7 audible
+  tbl2_toff7_hstrt7_hend10_tpfd1 -> 12868.6 audible
+  tbl2_toff8_hstrt7_hend10_tpfd1 -> 17555.8 audible
+  tbl3_toff1_hstrt7_hend10_tpfd1 -> 13735.1
+  tbl3_toff2_hstrt7_hend10_tpfd1 -> 13800.9
+  tbl3_toff3_hstrt7_hend10_tpfd1 -> 13487.0
+  tbl3_toff4_hstrt7_hend10_tpfd1 -> 15835.6 audible
+  tbl3_toff5_hstrt7_hend10_tpfd1 -> 16941.5 audible
+  tbl3_toff6_hstrt7_hend10_tpfd1 -> 17231.9 audible
+  tbl3_toff7_hstrt7_hend10_tpfd1 -> 13742.8 audible
+  tbl3_toff8_hstrt7_hend10_tpfd1 -> 14963.1 audible
+  tbl2_toff7_hstrt0_hend10_tpfd1 -> 13799.2 audible
+  tbl2_toff7_hstrt1_hend10_tpfd1 -> 13506.1 audible
+  tbl2_toff7_hstrt2_hend10_tpfd1 -> 13651.8 audible
+  tbl2_toff7_hstrt3_hend10_tpfd1 -> 13835.0 audible
+  tbl2_toff7_hstrt4_hend10_tpfd1 -> 13357.8 audible
+  tbl2_toff7_hstrt5_hend10_tpfd1 -> 12424.7 audible
+  tbl2_toff7_hstrt6_hend10_tpfd1 -> 12334.3 audible
+  tbl2_toff7_hstrt6_hend0_tpfd1 -> 15294.5 audible
+  tbl2_toff7_hstrt6_hend1_tpfd1 -> 15011.3 audible
+  tbl2_toff7_hstrt6_hend2_tpfd1 -> 14595.6 audible
+  tbl2_toff7_hstrt6_hend3_tpfd1 -> 13851.2 audible
+  tbl2_toff7_hstrt6_hend4_tpfd1 -> 14021.5 audible
+  tbl2_toff7_hstrt6_hend5_tpfd1 -> 13470.9 audible
+  tbl2_toff7_hstrt6_hend6_tpfd1 -> 13476.6 audible
+  tbl2_toff7_hstrt6_hend7_tpfd1 -> 13017.6 audible
+  tbl2_toff7_hstrt6_hend8_tpfd1 -> 13028.5 audible
+  tbl2_toff7_hstrt6_hend9_tpfd1 -> 12178.2 audible
+  tbl2_toff7_hstrt6_hend11_tpfd1 -> 12920.5 audible
+  tbl1_toff2_hstrt6_hend9_tpfd1 -> 14568.0
+  tbl1_toff3_hstrt6_hend9_tpfd1 -> 13726.3
+  tbl1_toff4_hstrt6_hend9_tpfd1 -> 13562.6
+  tbl1_toff5_hstrt6_hend9_tpfd1 -> 15882.0 audible
+  tbl1_toff6_hstrt6_hend9_tpfd1 -> 16064.8 audible
+  tbl1_toff7_hstrt6_hend9_tpfd1 -> 14075.8 audible
+  tbl1_toff8_hstrt6_hend9_tpfd1 -> 17398.8 audible
+  tbl2_toff1_hstrt6_hend9_tpfd1 -> 14416.8
+  tbl2_toff2_hstrt6_hend9_tpfd1 -> 14610.6
+  tbl2_toff3_hstrt6_hend9_tpfd1 -> 12862.7
+  tbl2_toff4_hstrt6_hend9_tpfd1 -> 12923.2
+  tbl2_toff5_hstrt6_hend9_tpfd1 -> 16312.6 audible
+  tbl2_toff6_hstrt6_hend9_tpfd1 -> 14363.7 audible
+  tbl2_toff8_hstrt6_hend9_tpfd1 -> 15911.1 audible
+  tbl3_toff1_hstrt6_hend9_tpfd1 -> 13472.0
+  tbl3_toff2_hstrt6_hend9_tpfd1 -> 12222.5
+  tbl3_toff3_hstrt6_hend9_tpfd1 -> 13585.1
+  tbl3_toff4_hstrt6_hend9_tpfd1 -> 15371.8 audible
+  tbl3_toff5_hstrt6_hend9_tpfd1 -> 16863.0 audible
+  tbl3_toff6_hstrt6_hend9_tpfd1 -> 16698.1 audible
+  tbl3_toff7_hstrt6_hend9_tpfd1 -> 13643.6 audible
+  tbl3_toff8_hstrt6_hend9_tpfd1 -> 14241.2 audible
+  tbl2_toff7_hstrt0_hend9_tpfd1 -> 14187.4 audible
+  tbl2_toff7_hstrt1_hend9_tpfd1 -> 13839.9 audible
+  tbl2_toff7_hstrt2_hend9_tpfd1 -> 13802.9 audible
+  tbl2_toff7_hstrt3_hend9_tpfd1 -> 13729.4 audible
+  tbl2_toff7_hstrt4_hend9_tpfd1 -> 13698.3 audible
+  tbl2_toff7_hstrt5_hend9_tpfd1 -> 12761.0 audible
+  tbl2_toff7_hstrt7_hend9_tpfd1 -> 11914.0 audible
+  tbl2_toff7_hstrt7_hend0_tpfd1 -> 15094.0 audible
+  tbl2_toff7_hstrt7_hend1_tpfd1 -> 15015.2 audible
+  tbl2_toff7_hstrt7_hend2_tpfd1 -> 14089.6 audible
+  tbl2_toff7_hstrt7_hend3_tpfd1 -> 14001.9 audible
+  tbl2_toff7_hstrt7_hend4_tpfd1 -> 13715.1 audible
+  tbl2_toff7_hstrt7_hend5_tpfd1 -> 13547.9 audible
+  tbl2_toff7_hstrt7_hend6_tpfd1 -> 13426.8 audible
+  tbl2_toff7_hstrt7_hend7_tpfd1 -> 12799.5 audible
+  tbl2_toff7_hstrt7_hend8_tpfd1 -> 11982.8 audible
+  tbl2_toff7_hstrt7_hend9_tpfd0 -> 14229.2 audible
+  tbl2_toff7_hstrt7_hend9_tpfd2 -> 14608.6 audible
+  tbl2_toff7_hstrt7_hend9_tpfd3 -> 15695.8 audible
+  tbl2_toff7_hstrt7_hend9_tpfd4 -> 12900.9 audible
+  tbl2_toff7_hstrt7_hend9_tpfd5 -> 17439.6 audible
+  tbl2_toff7_hstrt7_hend9_tpfd6 -> 12467.6 audible
+  tbl2_toff7_hstrt7_hend9_tpfd7 -> 15077.3 audible
+  tbl2_toff7_hstrt7_hend9_tpfd8 -> 14539.3 audible
+  tbl2_toff7_hstrt7_hend9_tpfd9 -> 13165.2 audible
+  tbl2_toff7_hstrt7_hend9_tpfd10 -> 16704.6 audible
+  tbl2_toff7_hstrt7_hend9_tpfd11 -> 12571.9 audible
+  tbl2_toff7_hstrt7_hend9_tpfd12 -> 16445.7 audible
+  tbl2_toff7_hstrt7_hend9_tpfd13 -> 13829.9 audible
+  tbl2_toff7_hstrt7_hend9_tpfd14 -> 13540.4 audible
+  tbl2_toff7_hstrt7_hend9_tpfd15 -> 15813.3 audible
+  tbl1_toff2_hstrt3_hend0_tpfd1 -> 12115.3
+  tbl1_toff3_hstrt3_hend0_tpfd1 -> 13267.8
+  tbl1_toff4_hstrt3_hend0_tpfd1 -> 12197.5
+  tbl1_toff5_hstrt3_hend0_tpfd1 -> 14477.6 audible
+  tbl1_toff6_hstrt3_hend0_tpfd1 -> 13197.6 audible
+  tbl1_toff7_hstrt3_hend0_tpfd1 -> 14621.9 audible
+  tbl1_toff8_hstrt3_hend0_tpfd1 -> 12507.2 audible
+  tbl2_toff1_hstrt3_hend0_tpfd1 -> 12098.5
+  tbl2_toff2_hstrt3_hend0_tpfd1 -> 12613.5
+  tbl2_toff3_hstrt3_hend0_tpfd1 -> 12394.2
+  tbl2_toff4_hstrt3_hend0_tpfd1 -> 11795.4
+  tbl2_toff5_hstrt3_hend0_tpfd1 -> 12980.8 audible
+  tbl2_toff6_hstrt3_hend0_tpfd1 -> 14406.5 audible
+  tbl2_toff7_hstrt3_hend0_tpfd1 -> 14995.0 audible
+  tbl2_toff8_hstrt3_hend0_tpfd1 -> 12600.0 audible
+  tbl3_toff1_hstrt3_hend0_tpfd1 -> 12230.8
+  tbl3_toff2_hstrt3_hend0_tpfd1 -> 12472.8
+  tbl3_toff3_hstrt3_hend0_tpfd1 -> 12419.3
+  tbl3_toff4_hstrt3_hend0_tpfd1 -> 13128.5 audible
+  tbl3_toff5_hstrt3_hend0_tpfd1 -> 14258.8 audible
+  tbl3_toff6_hstrt3_hend0_tpfd1 -> 10684.9 audible
+  tbl3_toff7_hstrt3_hend0_tpfd1 -> 12887.7 audible
+  tbl3_toff8_hstrt3_hend0_tpfd1 -> 11410.6 audible
+  tbl3_toff6_hstrt0_hend0_tpfd1 -> 10463.0 audible
+  tbl3_toff6_hstrt1_hend0_tpfd1 -> 10611.3 audible
+  tbl3_toff6_hstrt2_hend0_tpfd1 -> 10869.5 audible
+  tbl3_toff6_hstrt4_hend0_tpfd1 -> 10967.2 audible
+  tbl3_toff6_hstrt5_hend0_tpfd1 -> 10843.2 audible
+  tbl3_toff6_hstrt6_hend0_tpfd1 -> 11237.7 audible
+  tbl3_toff6_hstrt7_hend0_tpfd1 -> 11757.6 audible
+  tbl3_toff6_hstrt0_hend1_tpfd1 -> 11147.5 audible
+  tbl3_toff6_hstrt0_hend2_tpfd1 -> 11139.2 audible
+  tbl3_toff6_hstrt0_hend3_tpfd1 -> 11293.9 audible
+  tbl3_toff6_hstrt0_hend4_tpfd1 -> 12338.4 audible
+  tbl3_toff6_hstrt0_hend5_tpfd1 -> 12875.6 audible
+  tbl3_toff6_hstrt0_hend6_tpfd1 -> 13847.6 audible
+  tbl3_toff6_hstrt0_hend7_tpfd1 -> 14393.7 audible
+  tbl3_toff6_hstrt0_hend8_tpfd1 -> 14583.7 audible
+  tbl3_toff6_hstrt0_hend9_tpfd1 -> 15221.6 audible
+  tbl3_toff6_hstrt0_hend10_tpfd1 -> 16047.1 audible
+  tbl3_toff6_hstrt0_hend11_tpfd1 -> 16822.8 audible
+  tbl3_toff6_hstrt0_hend12_tpfd1 -> 17063.0 audible
+  tbl3_toff6_hstrt0_hend13_tpfd1 -> 17403.9 audible
+  tbl3_toff6_hstrt0_hend14_tpfd1 -> 17470.9 audible
+  tbl3_toff6_hstrt0_hend15_tpfd1 -> 17992.3 audible
+  tbl1_toff2_hstrt0_hend0_tpfd1 -> 12082.2
+  tbl1_toff3_hstrt0_hend0_tpfd1 -> 13695.2
+  tbl1_toff4_hstrt0_hend0_tpfd1 -> 12011.2
+  tbl1_toff5_hstrt0_hend0_tpfd1 -> 14630.1 audible
+  tbl1_toff6_hstrt0_hend0_tpfd1 -> 13335.7 audible
+  tbl1_toff7_hstrt0_hend0_tpfd1 -> 13414.7 audible
+  tbl1_toff8_hstrt0_hend0_tpfd1 -> 12470.0 audible
+  tbl2_toff1_hstrt0_hend0_tpfd1 -> 11978.0
+  tbl2_toff2_hstrt0_hend0_tpfd1 -> 12842.7
+  tbl2_toff3_hstrt0_hend0_tpfd1 -> 12449.9
+  tbl2_toff4_hstrt0_hend0_tpfd1 -> 12080.0
+  tbl2_toff5_hstrt0_hend0_tpfd1 -> 12504.1 audible
+  tbl2_toff6_hstrt0_hend0_tpfd1 -> 14736.9 audible
+  tbl2_toff7_hstrt0_hend0_tpfd1 -> 14136.7 audible
+  tbl2_toff8_hstrt0_hend0_tpfd1 -> 12584.5 audible
+  tbl3_toff1_hstrt0_hend0_tpfd1 -> 11938.9
+  tbl3_toff2_hstrt0_hend0_tpfd1 -> 12047.8
+  tbl3_toff3_hstrt0_hend0_tpfd1 -> 12423.0
+  tbl3_toff4_hstrt0_hend0_tpfd1 -> 13342.4 audible
+  tbl3_toff5_hstrt0_hend0_tpfd1 -> 14036.8 audible
+  tbl3_toff7_hstrt0_hend0_tpfd1 -> 12282.2 audible
+  tbl3_toff8_hstrt0_hend0_tpfd1 -> 11330.3 audible
+  tbl3_toff6_hstrt0_hend0_tpfd0 -> 13083.3 audible
+  tbl3_toff6_hstrt0_hend0_tpfd2 -> 13079.6 audible
+  tbl3_toff6_hstrt0_hend0_tpfd3 -> 14645.4 audible
+  tbl3_toff6_hstrt0_hend0_tpfd4 -> 12056.1 audible
+  tbl3_toff6_hstrt0_hend0_tpfd5 -> 14020.6 audible
+  tbl3_toff6_hstrt0_hend0_tpfd6 -> 11366.8 audible
+  tbl3_toff6_hstrt0_hend0_tpfd7 -> 13800.7 audible
+  tbl3_toff6_hstrt0_hend0_tpfd8 -> 12702.2 audible
+  tbl3_toff6_hstrt0_hend0_tpfd9 -> 13234.9 audible
+  tbl3_toff6_hstrt0_hend0_tpfd10 -> 14453.4 audible
+  tbl3_toff6_hstrt0_hend0_tpfd11 -> 12426.2 audible
+  tbl3_toff6_hstrt0_hend0_tpfd12 -> 15111.9 audible
+  tbl3_toff6_hstrt0_hend0_tpfd13 -> 11857.5 audible
+  tbl3_toff6_hstrt0_hend0_tpfd14 -> 13651.8 audible
+  tbl3_toff6_hstrt0_hend0_tpfd15 -> 11652.0 audible
+  tbl1_toff2_hstrt3_hend7_tpfd1 -> 14450.3
+  tbl1_toff3_hstrt3_hend7_tpfd1 -> 13574.2
+  tbl1_toff4_hstrt3_hend7_tpfd1 -> 13851.9
+  tbl1_toff5_hstrt3_hend7_tpfd1 -> 14943.8 audible
+  tbl1_toff6_hstrt3_hend7_tpfd1 -> 14628.6 audible
+  tbl1_toff7_hstrt3_hend7_tpfd1 -> 15737.3 audible
+  tbl1_toff8_hstrt3_hend7_tpfd1 -> 13483.3 audible
+  tbl2_toff1_hstrt3_hend7_tpfd1 -> 13351.6
+  tbl2_toff2_hstrt3_hend7_tpfd1 -> 13782.0
+  tbl2_toff3_hstrt3_hend7_tpfd1 -> 13704.7
+  tbl2_toff4_hstrt3_hend7_tpfd1 -> 13376.3
+  tbl2_toff5_hstrt3_hend7_tpfd1 -> 15715.5 audible
+  tbl2_toff6_hstrt3_hend7_tpfd1 -> 13726.0 audible
+  tbl2_toff7_hstrt3_hend7_tpfd1 -> 14452.9 audible
+  tbl2_toff8_hstrt3_hend7_tpfd1 -> 14451.5 audible
+  tbl3_toff1_hstrt3_hend7_tpfd1 -> 12617.5
+  tbl3_toff2_hstrt3_hend7_tpfd1 -> 11941.7
+  tbl3_toff3_hstrt3_hend7_tpfd1 -> 13842.8
+  tbl3_toff4_hstrt3_hend7_tpfd1 -> 15394.2 audible
+  tbl3_toff5_hstrt3_hend7_tpfd1 -> 16155.3 audible
+  tbl3_toff6_hstrt3_hend7_tpfd1 -> 14731.6 audible
+  tbl3_toff7_hstrt3_hend7_tpfd1 -> 14888.7 audible
+  tbl3_toff8_hstrt3_hend7_tpfd1 -> 13427.4 audible
+  tbl3_toff2_hstrt0_hend7_tpfd1 -> 12202.9
+  tbl3_toff2_hstrt1_hend7_tpfd1 -> 12304.8
+  tbl3_toff2_hstrt2_hend7_tpfd1 -> 12083.9
+  tbl3_toff2_hstrt4_hend7_tpfd1 -> 11853.6
+  tbl3_toff2_hstrt5_hend7_tpfd1 -> 11856.9
+  tbl3_toff2_hstrt6_hend7_tpfd1 -> 11700.1
+  tbl3_toff2_hstrt7_hend7_tpfd1 -> 11771.4
+  tbl3_toff2_hstrt6_hend0_tpfd1 -> 11712.0
+  tbl3_toff2_hstrt6_hend1_tpfd1 -> 11938.8
+  tbl3_toff2_hstrt6_hend2_tpfd1 -> 11933.6
+  tbl3_toff2_hstrt6_hend3_tpfd1 -> 12099.3
+  tbl3_toff2_hstrt6_hend4_tpfd1 -> 11672.4
+  tbl3_toff2_hstrt6_hend5_tpfd1 -> 11681.4
+  tbl3_toff2_hstrt6_hend6_tpfd1 -> 11753.4
+  tbl3_toff2_hstrt6_hend8_tpfd1 -> 11817.6
+  tbl3_toff2_hstrt6_hend10_tpfd1 -> 12885.7
+  tbl3_toff2_hstrt6_hend11_tpfd1 -> 13487.0
+  tbl1_toff2_hstrt6_hend4_tpfd1 -> 13987.6
+  tbl1_toff3_hstrt6_hend4_tpfd1 -> 12421.1
+  tbl1_toff4_hstrt6_hend4_tpfd1 -> 13115.4
+  tbl1_toff5_hstrt6_hend4_tpfd1 -> 14646.2 audible
+  tbl1_toff6_hstrt6_hend4_tpfd1 -> 14030.9 audible
+  tbl1_toff7_hstrt6_hend4_tpfd1 -> 15748.7 audible
+  tbl1_toff8_hstrt6_hend4_tpfd1 -> 13523.7 audible
+  tbl2_toff1_hstrt6_hend4_tpfd1 -> 13286.1
+  tbl2_toff2_hstrt6_hend4_tpfd1 -> 13275.2
+  tbl2_toff3_hstrt6_hend4_tpfd1 -> 13458.1
+  tbl2_toff4_hstrt6_hend4_tpfd1 -> 12347.8
+  tbl2_toff5_hstrt6_hend4_tpfd1 -> 14819.2 audible
+  tbl2_toff6_hstrt6_hend4_tpfd1 -> 13147.7 audible
+  tbl2_toff8_hstrt6_hend4_tpfd1 -> 13754.8 audible
+  tbl3_toff1_hstrt6_hend4_tpfd1 -> 12012.2
+  tbl3_toff3_hstrt6_hend4_tpfd1 -> 13478.8
+  tbl3_toff4_hstrt6_hend4_tpfd1 -> 14615.8 audible
+  tbl3_toff5_hstrt6_hend4_tpfd1 -> 16059.1 audible
+  tbl3_toff6_hstrt6_hend4_tpfd1 -> 13770.7 audible
+  tbl3_toff7_hstrt6_hend4_tpfd1 -> 15270.3 audible
+  tbl3_toff8_hstrt6_hend4_tpfd1 -> 13222.9 audible
+  tbl3_toff2_hstrt0_hend4_tpfd1 -> 12133.6
+  tbl3_toff2_hstrt1_hend4_tpfd1 -> 12316.8
+  tbl3_toff2_hstrt2_hend4_tpfd1 -> 12099.1
+  tbl3_toff2_hstrt3_hend4_tpfd1 -> 12606.9
+  tbl3_toff2_hstrt4_hend4_tpfd1 -> 12201.7
+  tbl3_toff2_hstrt5_hend4_tpfd1 -> 12171.7
+  tbl3_toff2_hstrt7_hend4_tpfd1 -> 11548.2
+  tbl3_toff2_hstrt7_hend0_tpfd1 -> 11904.9
+  tbl3_toff2_hstrt7_hend1_tpfd1 -> 11789.3
+  tbl3_toff2_hstrt7_hend2_tpfd1 -> 11846.4
+  tbl3_toff2_hstrt7_hend3_tpfd1 -> 11553.8
+  tbl3_toff2_hstrt7_hend5_tpfd1 -> 11524.6
+  tbl3_toff2_hstrt7_hend6_tpfd1 -> 11442.9
+  tbl3_toff2_hstrt7_hend8_tpfd1 -> 12313.8
+  tbl3_toff2_hstrt7_hend9_tpfd1 -> 12814.8
+  tbl3_toff2_hstrt7_hend6_tpfd0 -> 13050.1
+  tbl3_toff2_hstrt7_hend6_tpfd2 -> 15317.2
+  tbl3_toff2_hstrt7_hend6_tpfd3 -> 12950.3
+  tbl3_toff2_hstrt7_hend6_tpfd4 -> 12779.2
+  tbl3_toff2_hstrt7_hend6_tpfd5 -> 14512.6
+  tbl3_toff2_hstrt7_hend6_tpfd6 -> 11594.3
+  tbl3_toff2_hstrt7_hend6_tpfd7 -> 15862.8
+  tbl3_toff2_hstrt7_hend6_tpfd8 -> 12829.6
+  tbl3_toff2_hstrt7_hend6_tpfd9 -> 13189.8
+  tbl3_toff2_hstrt7_hend6_tpfd10 -> 14358.9
+  tbl3_toff2_hstrt7_hend6_tpfd11 -> 11534.7
+  tbl3_toff2_hstrt7_hend6_tpfd12 -> 15856.0
+  tbl3_toff2_hstrt7_hend6_tpfd13 -> 12548.6
+  tbl3_toff2_hstrt7_hend6_tpfd14 -> 13919.5
+  tbl3_toff2_hstrt7_hend6_tpfd15 -> 13928.6
+  tbl1_toff2_hstrt2_hend15_tpfd1 -> 15414.0
+  tbl1_toff3_hstrt2_hend15_tpfd1 -> 15705.2
+  tbl1_toff4_hstrt2_hend15_tpfd1 -> 15117.0
+  tbl1_toff5_hstrt2_hend15_tpfd1 -> 16354.0 audible
+  tbl1_toff6_hstrt2_hend15_tpfd1 -> 17289.1 audible
+  tbl1_toff7_hstrt2_hend15_tpfd1 -> 15547.3 audible
+  tbl1_toff8_hstrt2_hend15_tpfd1 -> 17565.1 audible
+  tbl2_toff1_hstrt2_hend15_tpfd1 -> 16090.8
+  tbl2_toff2_hstrt2_hend15_tpfd1 -> 15733.3
+  tbl2_toff3_hstrt2_hend15_tpfd1 -> 14753.0
+  tbl2_toff4_hstrt2_hend15_tpfd1 -> 14131.9
+  tbl2_toff5_hstrt2_hend15_tpfd1 -> 18892.8 audible
+  tbl2_toff6_hstrt2_hend15_tpfd1 -> 14507.4 audible
+  tbl2_toff7_hstrt2_hend15_tpfd1 -> 14164.1 audible
+  tbl2_toff8_hstrt2_hend15_tpfd1 -> 18260.4 audible
+  tbl3_toff1_hstrt2_hend15_tpfd1 -> 14283.5
+  tbl3_toff2_hstrt2_hend15_tpfd1 -> 14829.8
+  tbl3_toff3_hstrt2_hend15_tpfd1 -> 14374.7
+  tbl3_toff4_hstrt2_hend15_tpfd1 -> 17845.0 audible
+  tbl3_toff5_hstrt2_hend15_tpfd1 -> 17864.8 audible
+  tbl3_toff6_hstrt2_hend15_tpfd1 -> 17984.3 audible
+  tbl3_toff7_hstrt2_hend15_tpfd1 -> 15206.6 audible
+  tbl3_toff8_hstrt2_hend15_tpfd1 -> 15348.3 audible
+  tbl2_toff4_hstrt0_hend15_tpfd1 -> 13961.2
+  tbl2_toff4_hstrt1_hend15_tpfd1 -> 13967.3
+  tbl2_toff4_hstrt0_hend1_tpfd1 -> 12042.2
+  tbl2_toff4_hstrt0_hend2_tpfd1 -> 12140.3
+  tbl2_toff4_hstrt0_hend3_tpfd1 -> 12179.8
+  tbl2_toff4_hstrt0_hend4_tpfd1 -> 12839.2
+  tbl2_toff4_hstrt0_hend5_tpfd1 -> 13046.9
+  tbl2_toff4_hstrt0_hend6_tpfd1 -> 13490.2
+  tbl2_toff4_hstrt0_hend7_tpfd1 -> 13803.2
+  tbl2_toff4_hstrt0_hend8_tpfd1 -> 13621.0
+  tbl2_toff4_hstrt0_hend9_tpfd1 -> 13985.8
+  tbl2_toff4_hstrt0_hend10_tpfd1 -> 13375.1
+  tbl2_toff4_hstrt0_hend11_tpfd1 -> 13907.2
+  tbl2_toff4_hstrt0_hend12_tpfd1 -> 13637.8
+  tbl2_toff4_hstrt0_hend13_tpfd1 -> 14212.7
+  tbl2_toff4_hstrt0_hend14_tpfd1 -> 14207.7
+  tbl1_toff2_hstrt0_hend1_tpfd1 -> 12417.3
+  tbl1_toff3_hstrt0_hend1_tpfd1 -> 13757.6
+  tbl1_toff4_hstrt0_hend1_tpfd1 -> 12605.6
+  tbl1_toff5_hstrt0_hend1_tpfd1 -> 15003.0 audible
+  tbl1_toff6_hstrt0_hend1_tpfd1 -> 13897.4 audible
+  tbl1_toff7_hstrt0_hend1_tpfd1 -> 14434.9 audible
+  tbl1_toff8_hstrt0_hend1_tpfd1 -> 12363.5 audible
+  tbl2_toff1_hstrt0_hend1_tpfd1 -> 12477.0
+  tbl2_toff2_hstrt0_hend1_tpfd1 -> 13335.5
+  tbl2_toff3_hstrt0_hend1_tpfd1 -> 12933.7
+  tbl2_toff5_hstrt0_hend1_tpfd1 -> 13486.3 audible
+  tbl2_toff6_hstrt0_hend1_tpfd1 -> 14880.3 audible
+  tbl2_toff7_hstrt0_hend1_tpfd1 -> 15647.2 audible
+  tbl2_toff8_hstrt0_hend1_tpfd1 -> 12704.0 audible
+  tbl3_toff1_hstrt0_hend1_tpfd1 -> 12717.2
+  tbl3_toff2_hstrt0_hend1_tpfd1 -> 12584.6
+  tbl3_toff3_hstrt0_hend1_tpfd1 -> 12989.6
+  tbl3_toff4_hstrt0_hend1_tpfd1 -> 13181.8 audible
+  tbl3_toff5_hstrt0_hend1_tpfd1 -> 14962.5 audible
+  tbl3_toff7_hstrt0_hend1_tpfd1 -> 13107.6 audible
+  tbl3_toff8_hstrt0_hend1_tpfd1 -> 11696.7 audible
+  tbl3_toff6_hstrt1_hend1_tpfd1 -> 11203.1 audible
+  tbl3_toff6_hstrt2_hend1_tpfd1 -> 10886.9 audible
+  tbl3_toff6_hstrt3_hend1_tpfd1 -> 11106.0 audible
+  tbl3_toff6_hstrt4_hend1_tpfd1 -> 11316.6 audible
+  tbl3_toff6_hstrt5_hend1_tpfd1 -> 11642.2 audible
+  tbl3_toff6_hstrt6_hend1_tpfd1 -> 12324.4 audible
+  tbl3_toff6_hstrt7_hend1_tpfd1 -> 12669.4 audible
+  tbl3_toff6_hstrt2_hend2_tpfd1 -> 11458.0 audible
+  tbl3_toff6_hstrt2_hend3_tpfd1 -> 12035.5 audible
+  tbl3_toff6_hstrt2_hend4_tpfd1 -> 12805.6 audible
+  tbl3_toff6_hstrt2_hend5_tpfd1 -> 13773.8 audible
+  tbl3_toff6_hstrt2_hend6_tpfd1 -> 14256.0 audible
+  tbl3_toff6_hstrt2_hend7_tpfd1 -> 15210.1 audible
+  tbl3_toff6_hstrt2_hend8_tpfd1 -> 15696.6 audible
+  tbl3_toff6_hstrt2_hend9_tpfd1 -> 16533.5 audible
+  tbl3_toff6_hstrt2_hend10_tpfd1 -> 17286.7 audible
+  tbl3_toff6_hstrt2_hend11_tpfd1 -> 17439.9 audible
+  tbl3_toff6_hstrt2_hend12_tpfd1 -> 17425.6 audible
+  tbl3_toff6_hstrt2_hend13_tpfd1 -> 17725.4 audible
+  tbl3_toff6_hstrt2_hend14_tpfd1 -> 18275.6 audible
+  tbl3_toff6_hstrt2_hend0_tpfd0 -> 12773.9 audible
+  tbl3_toff6_hstrt2_hend0_tpfd2 -> 13353.3 audible
+  tbl3_toff6_hstrt2_hend0_tpfd3 -> 14359.6 audible
+  tbl3_toff6_hstrt2_hend0_tpfd4 -> 11764.5 audible
+  tbl3_toff6_hstrt2_hend0_tpfd5 -> 14600.4 audible
+  tbl3_toff6_hstrt2_hend0_tpfd6 -> 11898.0 audible
+  tbl3_toff6_hstrt2_hend0_tpfd7 -> 14138.1 audible
+  tbl3_toff6_hstrt2_hend0_tpfd8 -> 12924.1 audible
+  tbl3_toff6_hstrt2_hend0_tpfd9 -> 13278.4 audible
+  tbl3_toff6_hstrt2_hend0_tpfd10 -> 14563.2 audible
+  tbl3_toff6_hstrt2_hend0_tpfd11 -> 12629.6 audible
+  tbl3_toff6_hstrt2_hend0_tpfd12 -> 15916.9 audible
+  tbl3_toff6_hstrt2_hend0_tpfd13 -> 11543.9 audible
+  tbl3_toff6_hstrt2_hend0_tpfd14 -> 14141.5 audible
+  tbl3_toff6_hstrt2_hend0_tpfd15 -> 11962.2 audible
+Descent best tbl3_toff6_hstrt0_hend0_tpfd1
+Validating 3 candidate(s) with 2 extra iterations each
+Validating 1 candidate(s) with 2 extra iterations each
+Validating 1 candidate(s) with 2 extra iterations each
+Measuring tbl3_toff6_hstrt0_hend0_tpfd1 / tbl2_toff3_hstrt5_hend2_tpfd4 / tbl3_toff2_hstrt4_hend3_tpfd4 back to back, 4 rounds: the gain is counted on these moves
+Restoring baseline registers, homing
+note: [homing_override] set_position_z resets Z on every X/Y homing and may move it; home all axes (G28) after the run and watch the Z travel
+
+rank  tbl  toff  hstrt  hend  tpfd  magnitude   spread   n clicks   f_chop 
+1       3     6      0     0     1     8619.1  11120.7  14      0  22.2kHz audible!
+2       3     6      1     0     1     8626.7  10962.3   6      0  22.2kHz audible!
+3       3     6      2     0     1     8660.8  11128.1   6      0  22.2kHz audible!
+4       3     6      2     1     1     8682.4  11861.9   2      0  22.2kHz audible!
+5       3     6      4     0     1     8719.2  11381.0   2      0  22.2kHz audible!
+6       3     6      3     0     1     8790.9  11921.4   6      0  22.2kHz audible!
+7       3     6      5     0     1     8769.8  12112.9   6      0  22.2kHz audible!
+8       3     6      3     1     1     8829.6  12203.3   2      0  22.2kHz audible!
+9       3     6      0     2     1     8911.3  12167.2   2      0  22.2kHz audible!
+10      3     6      0     1     1     8918.0  12257.5   2      0  22.2kHz audible!
+
+vs Klipper defaults tbl2_toff3_hstrt5_hend2_tpfd4, back to back: 1.49x less vibration, lower in each of 4 rounds (12908 -> 8674)
+Final mean at 116 mm/s vs yours: forward +9.1%, reverse -27.3%
+Final mean at 116 mm/s vs defaults: forward -40.0%, reverse -30.9%
+
+Recommended for printer.cfg:
+
+[tmc5160 stepper_y]
+driver_TBL: 3
+driver_TOFF: 6
+driver_HSTRT: 0
+driver_HEND: 0
+driver_TPFD: 1
+
+[tmc5160 stepper_y1]
+driver_TBL: 3
+driver_TOFF: 6
+driver_HSTRT: 0
+driver_HEND: 0
+driver_TPFD: 1
+Done in 41m: 768 ok, 0 failed -> /home/theberrymancan/printer_data/config/chopper-autotune/datasets/20261221_222419_y
+
+=== Summary ===
+A 1/4/7/10/1 at 58 mm/s only, 2.1/2.1 A. Vibration vs yours -88.5% (4/4), vs Klipper -82.1% (4/4). Mean vs yours by direction: forward -86.8%, reverse -90.2%. Range vs yours: forward 4.56% vs 2.12%, reverse 2.17% vs 5.98%
+[tmc5160 stepper_x]
+driver_TBL: 1
+driver_TOFF: 4
+driver_HSTRT: 7
+driver_HEND: 10
+driver_TPFD: 1
+
+[tmc5160 stepper_x1]
+driver_TBL: 1
+driver_TOFF: 4
+driver_HSTRT: 7
+driver_HEND: 10
+driver_TPFD: 1
+# 5.59x less vibration than Klipper defaults
+
+
+B 3/6/0/0/1 at 116 mm/s only, 2.1/2.1 A. Vibration vs yours -22.4% (4/4), vs Klipper -32.8% (4/4). Mean vs yours by direction: forward +9.1%, reverse -27.3%. Range vs yours: forward 6.65% vs 7.90%, reverse 2.32% vs 2.57%
+[tmc5160 stepper_y]
+driver_TBL: 3
+driver_TOFF: 6
+driver_HSTRT: 0
+driver_HEND: 0
+driver_TPFD: 1
+
+[tmc5160 stepper_y1]
+driver_TBL: 3
+driver_TOFF: 6
+driver_HSTRT: 0
+driver_HEND: 0
+driver_TPFD: 1
+# 1.49x less vibration than Klipper defaults
+
+
+To save: CHOPPER_SAVE MOTOR=AB REVIEW=860f166d659b766d

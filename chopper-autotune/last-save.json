@@ -1,0 +1,164 @@
+{
+ "time": 1797916106.5387883,
+ "sections": {
+  "tmc5160 stepper_x": {
+   "driver_TBL": {
+    "before": [
+     "driver_TBL: 3\n"
+    ],
+    "saved": "1"
+   },
+   "driver_TOFF": {
+    "before": [
+     "driver_TOFF: 2\n"
+    ],
+    "saved": "4"
+   },
+   "driver_HSTRT": {
+    "before": [
+     "driver_HSTRT: 4\n"
+    ],
+    "saved": "7"
+   },
+   "driver_HEND": {
+    "before": [
+     "driver_HEND: 3\n"
+    ],
+    "saved": "10"
+   },
+   "driver_TPFD": {
+    "before": [],
+    "saved": "1"
+   }
+  },
+  "tmc5160 stepper_x1": {
+   "driver_TBL": {
+    "before": [
+     "driver_TBL: 3\n"
+    ],
+    "saved": "1"
+   },
+   "driver_TOFF": {
+    "before": [
+     "driver_TOFF: 2\n"
+    ],
+    "saved": "4"
+   },
+   "driver_HSTRT": {
+    "before": [
+     "driver_HSTRT: 4\n"
+    ],
+    "saved": "7"
+   },
+   "driver_HEND": {
+    "before": [
+     "driver_HEND: 3\n"
+    ],
+    "saved": "10"
+   },
+   "driver_TPFD": {
+    "before": [],
+    "saved": "1"
+   }
+  },
+  "tmc5160 stepper_y": {
+   "driver_TBL": {
+    "before": [
+     "driver_TBL: 3\n"
+    ],
+    "saved": "3"
+   },
+   "driver_TOFF": {
+    "before": [
+     "driver_TOFF: 2\n"
+    ],
+    "saved": "6"
+   },
+   "driver_HSTRT": {
+    "before": [
+     "driver_HSTRT: 4\n"
+    ],
+    "saved": "0"
+   },
+   "driver_HEND": {
+    "before": [
+     "driver_HEND: 3\n"
+    ],
+    "saved": "0"
+   },
+   "driver_TPFD": {
+    "before": [],
+    "saved": "1"
+   }
+  },
+  "tmc5160 stepper_y1": {
+   "driver_TBL": {
+    "before": [
+     "driver_TBL: 3\n"
+    ],
+    "saved": "3"
+   },
+   "driver_TOFF": {
+    "before": [
+     "driver_TOFF: 2\n"
+    ],
+    "saved": "6"
+   },
+   "driver_HSTRT": {
+    "before": [
+     "driver_HSTRT: 4\n"
+    ],
+    "saved": "0"
+   },
+   "driver_HEND": {
+    "before": [
+     "driver_HEND: 3\n"
+    ],
+    "saved": "0"
+   },
+   "driver_TPFD": {
+    "before": [],
+    "saved": "1"
+   }
+  }
+ },
+ "layout": {
+  "printer.cfg": [
+   "extruder",
+   "stepper_x",
+   "stepper_x1",
+   "stepper_y",
+   "stepper_y1",
+   "tmc2209 extruder",
+   "tmc5160 stepper_x",
+   "tmc5160 stepper_x1",
+   "tmc5160 stepper_y",
+   "tmc5160 stepper_y1"
+  ],
+  "fan_tach_monitor.cfg": [],
+  "KAMP_Settings.cfg": [],
+  "KAMP/Adaptive_Meshing.cfg": [],
+  "config_backup.cfg": [],
+  "shell_command.cfg": [],
+  "goose_belt.cfg": [],
+  "AFC/AFC.cfg": [],
+  "AFC/AFC_CRUSH.cfg": [],
+  "AFC/mcu/AFC_Lite.cfg": [],
+  "AFC/AFC_Hardware.cfg": [],
+  "AFC/AFC_Macro_Vars.cfg": [],
+  "AFC/macros/AFC_macros.cfg": [],
+  "AFC/macros/Brush.cfg": [],
+  "AFC/macros/Cut.cfg": [],
+  "AFC/macros/Kick.cfg": [],
+  "AFC/macros/Park.cfg": [],
+  "AFC/macros/Poop.cfg": [],
+  "AFC/AFC_auto_vars.cfg": [],
+  "bed_fans.cfg": [],
+  "motors_sync.cfg": [],
+  "chopper_autotune.cfg": []
+ },
+ "history": [],
+ "copies": "0e2a6dfda6a73e7137c660ca66552469403877b88759474cae3804ca1d6f34fc",
+ "status": "open",
+ "checksum": "16bcfdf4e4488e509da24afe1ef05cace142f9a04bad19029db96c4a4d372dd7"
+}

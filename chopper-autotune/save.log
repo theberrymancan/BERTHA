@@ -1,0 +1,4 @@
+motor A: saving tbl1_toff4_hstrt7_hend10_tpfd1 into [tmc5160 stepper_x] and [tmc5160 stepper_x1] from run 20261221_215541_x
+motor B: saving tbl3_toff6_hstrt0_hend0_tpfd1 into [tmc5160 stepper_y] and [tmc5160 stepper_y1] from run 20261221_222419_y
+
+Saved the new registers to printer.cfg. Copies of these files from before the save are in chopper-autotune/backups. Klipper is restarting
